@@ -25,10 +25,16 @@ async function configureRegistration() {
     })
     if (!response.ok) throw new Error('Configuration unavailable')
     const config = await response.json()
-    if (config.open !== true || typeof config.siteKey !== 'string' || !config.siteKey) {
-      availability(config.state === 'closed' ? 'The waitlist is currently closed.'
-        : 'We couldn’t check waitlist availability. Please try again later.')
+    if (config?.open === false && config.state === 'closed') {
+      availability('The waitlist is currently closed.')
       return
+    }
+    if (config?.open === false && config.state === 'unavailable') {
+      availability('The waitlist is temporarily unavailable. Please check back later.')
+      return
+    }
+    if (config?.open !== true || typeof config.siteKey !== 'string' || !config.siteKey.trim()) {
+      throw new Error('Invalid waitlist configuration')
     }
     availability('Loading the security check…')
     const script = document.createElement('script')

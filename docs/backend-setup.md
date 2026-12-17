@@ -12,6 +12,7 @@ The waitlist table enforces normalized phones, nullable normalized email, role-s
 ## Configure environment variables
 
 Copy values to the existing ignored `.dev.vars` for local development, or use the Cloudflare Worker runtime settings for the target environment.
+Copy values to the existing ignored `.dev.vars` for local development, or use the Cloudflare Worker runtime settings for the target environment.
 
 | Variable | Value |
 | --- | --- |
@@ -38,6 +39,7 @@ With Node.js 22+ installed, fill the ignored `.dev.vars` and run:
 ```
 
 Open `http://127.0.0.1:8788/waitlist/` and `http://127.0.0.1:8788/admin/`. Wrangler serves `public/` and the Worker. The Python preview remains available for static viewing. For disposable local registration testing, Cloudflare provides public Turnstile test keys. Use them with a local or disposable database. The code rejects test keys for a non-loopback site. [Wrangler local development](https://developers.cloudflare.com/workers/development-testing/) · [Turnstile test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
+Open `http://127.0.0.1:8788/waitlist/` and `http://127.0.0.1:8788/admin/`. Wrangler serves `public/` and the Worker. The Python preview remains available for static viewing. For disposable local registration testing, Cloudflare provides public Turnstile test keys. Use them with a local or disposable database. The code rejects test keys for a non-loopback site. [Wrangler local development](https://developers.cloudflare.com/workers/development-testing/) · [Turnstile test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
 
 To choose another local port, run `LOTU_DEV_PORT=8731 ./scripts/dev-api.sh` and set the local `SITE_ORIGIN` to `http://127.0.0.1:8731`. Restart Wrangler after editing bindings. The Python preview serves static files only and cannot accept registrations.
 
@@ -45,6 +47,8 @@ If your real Turnstile widget rejects localhost (error 110200), use Cloudflare�
 
 ```sh
 LOTU_DEV_PORT=8731 ./scripts/dev-api.sh \
+  --var TURNSTILE_SITE_KEY:1x00000000000000000000AA \
+  --var TURNSTILE_SECRET_KEY:1x0000000000000000000000000000000AA
   --var TURNSTILE_SITE_KEY:1x00000000000000000000AA \
   --var TURNSTILE_SECRET_KEY:1x0000000000000000000000000000000AA
 ```
@@ -70,6 +74,28 @@ Wrangler bundles `worker.js` and uploads assets from `public/`. Public pages use
 Set the bindings listed above in **Workers & Pages → lotu-landing-page → Settings → Variables and Secrets** for the intended environment. Store the Supabase secret, Turnstile secret, rate-limit secret and admin allowlist as secrets. Keep `.dev.vars` local. Set `SITE_ORIGIN` to the exact Worker URL or custom-domain origin and authorize its hostname in Turnstile.
 
 Use `npx wrangler deploy --dry-run --outdir /tmp/lotu-worker-build` for a local bundle check. After deployment approval, verify the Worker preview before switching the public domain. Keep the existing Pages deployment available for rollback during that check. Confirm that `GET /api/waitlist/config` returns JSON and that `GET /api/admin/session` returns HTTP 401 to guests. Keep `WAITLIST_OPEN=false` until the privacy notice and target environment are ready.
+
+## Diagnose production waitlist availability
+
+Open `/api/waitlist/config` on the same hostname as the form. This endpoint is public and sends private, no-store JSON. An open response includes the public Turnstile site key. It never includes credentials, server-side configuration values or private registration data.
+
+| Response | What to check |
+| --- | --- |
+| HTTP 200 with `open: true` | The Worker’s configuration gate passed. Turnstile and the database still need to succeed for each submission. |
+| HTTP 200 with `state: "closed"` | The active Worker version has `WAITLIST_OPEN=false`. |
+| HTTP 200 with `state: "unavailable"` | Routing works. Check the runtime bindings below on the active Worker version. |
+| HTTP 404, HTML, or an access challenge | Check the active deployment and hostname. Confirm it uses `worker.js` and `assets.run_worker_first` includes `/api/*`. For an access challenge, review rules on the public waitlist paths while retaining admin authorization. |
+
+In **Workers & Pages → lotu-landing-page → Settings → Variables and Secrets**, check the **runtime** bindings on the production Worker. Values under **Settings → Build → Build variables and secrets** are available to the build process and do not populate `env` at runtime. Local `.dev.vars` does not populate production either.
+
+- Set `WAITLIST_OPEN` to `true` as text after the privacy notice is approved.
+- Set `SITE_ORIGIN` to one exact HTTPS origin. If the form is served at `https://lotu-landing-page.odosaenaruero.workers.dev/waitlist/`, use `https://lotu-landing-page.odosaenaruero.workers.dev`. Omit the trailing slash and path. Use the custom domain’s exact origin if that is where users open the form.
+- Set `SUPABASE_URL` to the intended project’s HTTPS origin and `SUPABASE_SECRET_KEY` to that project’s encrypted server key. Retain `SUPABASE_PUBLISHABLE_KEY` and `ADMIN_ALLOWED_EMAILS` for admin sign-in.
+- Set `TURNSTILE_SITE_KEY` and the encrypted `TURNSTILE_SECRET_KEY` to the live widget pair for the hostname. Keep the widget’s `waitlist` action verification in place.
+- Set `RATE_LIMIT_SECRET` as an encrypted secret of at least 32 characters. Preserve the existing value when repairing other bindings.
+- Set `PRIVACY_NOTICE_VERSION` to the identifier of the approved notice served at `/privacy/`. It must contain 1–40 letters, digits, periods, underscores or hyphens.
+
+Confirm the corrected bindings are on the version serving production traffic. When using Wrangler to publish an approved version, preserve dashboard text bindings with `--keep-vars`. [Runtime and build variables](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Workers Wrangler commands](https://developers.cloudflare.com/workers/wrangler/commands/workers/)
 
 ## API behavior
 
@@ -97,4 +123,5 @@ npm install --prefix /tmp/lotu-test @electric-sql/pglite
 LOTU_TEST_PGLITE=/tmp/lotu-test/node_modules/@electric-sql/pglite/dist/index.js node tests/backend.test.mjs
 ```
 
+The suite applies the migrations to an in-memory PostgreSQL database and exercises the API handlers with fixture HTTP responses for Supabase and Turnstile. It uses synthetic records inside the test database.
 The suite applies the migrations to an in-memory PostgreSQL database and exercises the API handlers with fixture HTTP responses for Supabase and Turnstile. It uses synthetic records inside the test database.

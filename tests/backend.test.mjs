@@ -104,6 +104,29 @@ test('configuration closes safely and exposes only the site key', async () => {
   assert.equal((await submit(base, {settings: {...env, PRIVACY_NOTICE_VERSION: ''}})).status, 503)
 })
 
+test('public config stays unavailable and submissions fail closed with incomplete runtime bindings', async () => {
+  const invalidBindings = {
+    WAITLIST_OPEN: undefined,
+    SITE_ORIGIN: origin + '/',
+    SUPABASE_URL: 'https://database.example/rest/v1',
+    SUPABASE_SECRET_KEY: '',
+    TURNSTILE_SITE_KEY: '',
+    TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
+    RATE_LIMIT_SECRET: 'too-short',
+    PRIVACY_NOTICE_VERSION: 'invalid version'
+  }
+  const before = [verifyCalls, rpcCalls, identityCalls]
+  for (const [key, value] of Object.entries(invalidBindings)) {
+    const settings = {...env, [key]: value}
+    const response = config(context('/api/waitlist/config', {settings}))
+    assert.equal(response.status, 200, key)
+    assert.equal(response.headers.get('Cache-Control'), 'private, no-store')
+    assert.deepEqual(await response.json(), {open: false, state: 'unavailable'}, key)
+    assert.equal((await submit(base, {settings})).status, 503, key)
+  }
+  assert.deepEqual([verifyCalls, rpcCalls, identityCalls], before)
+})
+
 test('validates origin, phone, size, consent, role fields, and honeypot', async () => {
   const before = verifyCalls
   assert.equal(normalizePhone('234 (801) 234-5678'), '+2348012345678')
