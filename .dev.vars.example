@@ -1,9 +1,15 @@
-# Future Pages Functions configuration. Keep .dev.vars outside public/.
+# Use a disposable Supabase project for tests. Keep .dev.vars outside public/.
 SITE_ORIGIN=http://127.0.0.1:8788
 SUPABASE_URL=
 SUPABASE_SECRET_KEY=
+SUPABASE_PUBLISHABLE_KEY=
 ADMIN_ALLOWED_EMAILS=
-TURNSTILE_SECRET_KEY=
+RATE_LIMIT_SECRET=
 
-# Public widget key
+# Switch on only after the notice is approved for the target environment.
+WAITLIST_OPEN=false
+PRIVACY_NOTICE_VERSION=
 TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+# Optional comma-separated campaign codes. Empty means no codes are accepted.
+WAITLIST_SOURCES=

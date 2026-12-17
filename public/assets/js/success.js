@@ -5,6 +5,7 @@ try {
 } catch { /* Storage is optional. */ }
 
 if (firstName) {
+  document.title = "You’re on the Waitlist | Lotu"
   document.querySelector('h1').textContent = 'Thank you, ' + firstName + '!'
   document.querySelector('#welcome').textContent = 'You’re on the Lotu waitlist. We’ll be in touch about the Abuja pilot. Know someone who might be interested?'
   const back = document.querySelector('#return')

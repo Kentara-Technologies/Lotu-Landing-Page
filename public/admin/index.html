@@ -4,9 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <link rel="icon" href="/assets/brand/temporary-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/brand/lotu-symbol.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" sizes="180x180">
   <meta name="description" content="Lotu is coming to Abuja. Request repairs or schedule appointments with local service businesses.">
-  <title>Waitlist dashboard | Lotu</title>
+  <title>Waitlist Administration | Lotu</title>
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/sora.woff2">
   <link rel="stylesheet" href="/assets/css/base.css">
   <link rel="stylesheet" href="/assets/css/pages.css">
@@ -27,42 +29,66 @@
   </header>
   <main id="main">
     <div class="wrap dashboard">
-      <h1>Waitlist overview</h1>
-      <p>Abuja pilot · West Africa Time (UTC+1)</p>
-      <p class="notice"><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#lock-keyhole"></use></svg> Registration data and exports are currently unavailable.</p>
-      <div class="stats">
-        <div class="panel"><h2>Total registrations</h2><strong aria-label="Unavailable">—</strong></div>
-        <div class="panel"><h2>Today</h2><strong aria-label="Unavailable">—</strong></div>
-        <div class="panel"><h2>Yesterday</h2><strong aria-label="Unavailable">—</strong></div>
-        <div class="panel"><h2>Last 7 days</h2><strong aria-label="Unavailable">—</strong></div>
-      </div>
-      <div class="analytics">
-        <section class="panel">
-          <h2>Daily summary</h2>
-          <p>Yesterday by role</p>
-          <div class="row"><span><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#user-round"></use></svg> Consumer</span> —</div><div class="row"><span><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#store"></use></svg> Business Service Provider</span> —</div><div class="row"><span><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#hard-hat"></use></svg> Repairman</span> —</div>
-        </section>
-        <section class="panel">
-          <div class="row"><h2>Daily registrations</h2><select id="period" aria-label="Trend period"><option value="7">7 days</option><option value="30">30 days</option></select></div>
-          <div class="trend"><span>Trend unavailable</span></div>
-          <div id="axis" class="row"></div>
-        </section>
-      </div>
-      <section class="panel records">
-        <div class="row"><h2>Registrations</h2><button class="btn" disabled><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#download"></use></svg> Export CSV</button></div>
-        <form id="filters">
-          <label>Role<select id="role"><option value="">All roles</option><option value="consumer">Consumer</option><option value="business_provider">Business Service Provider</option><option value="repairman">Repairman</option></select></label>
-          <label>Location<input type="search" placeholder="City or area"></label>
-          <label>Service or trade<input type="search" placeholder="All services"></label>
-          <label>From<input type="date" id="start"></label>
-          <label>Through<input type="date" id="end"></label>
-          <button type="reset">Clear filters</button>
+      <section class="panel" id="admin-login">
+        <h1>Admin sign-in</h1>
+        <form id="signin" method="post" action="/api/admin/login">
+          <div class="field"><label for="admin-email">Email</label><input id="admin-email" type="email" name="email" required autocomplete="username" maxlength="254"></div>
+          <div class="field"><label for="admin-password">Password</label><input id="admin-password" type="password" name="password" required autocomplete="current-password" maxlength="1024"></div>
+          <div class="field"><button type="submit" class="btn">Sign in</button></div>
+          <p class="error" role="status" id="signin-status"></p>
         </form>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable registrations">
-          <table><thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Location</th><th scope="col">Service or trade</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col">Joined</th></tr></thead>
-          <tbody><tr><td colspan="7"><span role="status">Records unavailable</span></td></tr></tbody></table>
-        </div>
       </section>
+      <div id="admin-content" hidden>
+        <div class="row"><h1>Waitlist overview</h1><button class="btn" type="button" id="signout">Sign out</button></div>
+        <p>Abuja pilot · West Africa Time (UTC+1)</p>
+        <p id="report-status" role="status"></p>
+        <div class="stats">
+          <div class="panel"><h2>Total registrations</h2><strong data-stat="total">—</strong></div>
+          <div class="panel"><h2>Today</h2><strong data-stat="today">—</strong></div>
+          <div class="panel"><h2>Yesterday</h2><strong data-stat="yesterday">—</strong></div>
+          <div class="panel"><h2>Last 7 days</h2><strong data-stat="last7">—</strong></div>
+        </div>
+        <div class="analytics">
+          <section class="panel">
+            <h2>Daily summary</h2>
+            <p>Yesterday and total by role</p>
+            <div class="row"><span><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#user-round"></use></svg> Consumer</span> <strong data-count="consumer">—</strong></div><div class="row"><span><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#store"></use></svg> Business Service Provider</span> <strong data-count="business_provider">—</strong></div><div class="row"><span><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#hard-hat"></use></svg> Repairman</span> <strong data-count="repairman">—</strong></div>
+          </section>
+          <section class="panel">
+            <div class="row"><h2>Daily registrations</h2><select id="period" aria-label="Trend period"><option value="7">7 days</option><option value="30">30 days</option></select></div>
+            <div class="trend"><span>Trend unavailable</span></div>
+            <div id="axis" class="row"></div>
+          </section>
+        </div>
+        <section class="panel">
+          <h2>Registrations by location</h2>
+          <div id="locations"></div>
+        </section>
+        <section class="panel records">
+          <div class="row"><h2>Registrations</h2><button type="button" class="btn" id="export" disabled><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#download"></use></svg> Export CSV</button></div>
+          <form id="filters">
+            <label>Role<select id="role" name="role"><option value="">All roles</option><option value="consumer">Consumer</option><option value="business_provider">Business Service Provider</option><option value="repairman">Repairman</option></select></label>
+            <label>Location<input type="search" name="location" maxlength="120" placeholder="City or area"></label>
+            <label>Service or trade<input type="search" name="service" maxlength="120" placeholder="All services"></label>
+            <label>From<input type="date" id="start" name="from"></label>
+            <label>Through<input type="date" id="end" name="through"></label>
+            <label>Name or contact<input type="search" name="search" maxlength="120" placeholder="Name, phone or email"></label>
+            <div class="filter-actions">
+              <button type="submit">Apply filters</button>
+              <button type="reset">Clear filters</button>
+            </div>
+          </form>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable registrations">
+            <table><thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Location</th><th scope="col">Service or trade</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col">Joined</th></tr></thead>
+            <tbody><tr><td colspan="7"><span role="status">Records unavailable</span></td></tr></tbody></table>
+          </div>
+          <div class="row" id="pagination">
+            <button type="button" id="previous" disabled>Previous</button>
+            <span id="page-status" aria-live="polite"></span>
+            <button type="button" id="next" disabled>Next</button>
+          </div>
+        </section>
+      </div>
     </div>
   </main>
   <footer>

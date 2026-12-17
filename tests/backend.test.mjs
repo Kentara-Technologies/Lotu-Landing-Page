@@ -1,0 +1,217 @@
+import {after, test} from 'node:test'
+import assert from 'node:assert/strict'
+import {onRequest as waitlist} from '../functions/api/waitlist/index.js'
+import {onRequest as config} from '../functions/api/waitlist/config.js'
+import {onRequest as admin} from '../functions/api/admin/[action].js'
+import {normalizePhone} from '../functions/_lib/registration.js'
+import {createDatabase} from './database-fixture.mjs'
+
+const origin = 'https://lotu.example'
+const env = {
+  SITE_ORIGIN: origin, SUPABASE_URL: 'https://database.example',
+  SUPABASE_SECRET_KEY: 'sb_secret_fixture', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture',
+  ADMIN_ALLOWED_EMAILS: ' Approved@example.org ', RATE_LIMIT_SECRET: 'fictional-test-key-not-used-externally',
+  WAITLIST_OPEN: 'true', PRIVACY_NOTICE_VERSION: 'fixture-v1',
+  TURNSTILE_SECRET_KEY: 'fixture-secret', TURNSTILE_SITE_KEY: 'fixture-public-key'
+}
+const db = await createDatabase()
+after(() => db.close())
+const USER = '11000000-0000-0000-0000-000000000001'
+const SESSION = '22000000-0000-0000-0000-000000000001'
+function token(expires = 60) {
+  const data = Buffer.from(JSON.stringify({exp: Date.now() / 1000 + expires | 0, session_id: SESSION})).toString('base64url')
+  return 'fixture.' + data + '.signature'
+}
+let verifiedEmail = 'approved@example.org'
+let turnstileValid = true
+let upstreamDown = false
+let verifiedHostname = 'lotu.example'
+let verifyCalls = 0
+let rpcCalls = 0
+let identityCalls = 0
+const originalFetch = globalThis.fetch
+after(() => { globalThis.fetch = originalFetch })
+globalThis.fetch = async (url, options) => {
+  if (upstreamDown) throw new Error('fixture network outage')
+  const {pathname} = new URL(url)
+  const body = typeof options.body === 'string' ? JSON.parse(options.body) : options.body
+  if (pathname === '/turnstile/v0/siteverify') {
+    verifyCalls++
+    return Response.json(turnstileValid ? {success: true, action: 'waitlist', hostname: verifiedHostname}
+      : {success: false, 'error-codes': ['invalid-input-response']})
+  }
+  if (pathname.startsWith('/auth/')) {
+    assert.equal(options.headers.apikey, env.SUPABASE_PUBLISHABLE_KEY)
+    if (pathname.endsWith('/token')) {
+      if (body.password !== 'fixture-password') return new Response(null, {status: 400})
+      await db.query('insert into auth.sessions values ($1,$2,null) on conflict do nothing', [SESSION, USER])
+      return Response.json({access_token: token()})
+    }
+    if (pathname.endsWith('/logout')) {
+      await db.query('delete from auth.sessions where id=$1', [SESSION])
+      return new Response(null, {status: 204})
+    }
+    identityCalls++
+    return Response.json({id: USER, email: verifiedEmail, email_confirmed_at: '2026-12-17'})
+  }
+  assert.equal(options.headers.apikey, env.SUPABASE_SECRET_KEY)
+  assert.equal(options.headers.Authorization, undefined)
+  if (pathname === '/rest/v1/waitlist_registrations') {
+    try {
+      const keys = Object.keys(body)
+      await db.query('insert into public.waitlist_registrations (' + keys.join(',') + ') values ('
+        + keys.map((_, index) => '$' + (index + 1)).join(',') + ')', Object.values(body))
+      return new Response(null, {status: 201})
+    } catch (error) { return Response.json({code: error.code, message: 'private'}, {status: error.code === '23505' ? 409 : 400}) }
+  }
+  rpcCalls++
+  const functions = {
+    lotu_take_rate_slot: 'select public.lotu_take_rate_slot($1,$2) as result',
+    lotu_registrations: 'select public.lotu_registrations($1,$2,$3) as result',
+    lotu_summary: 'select public.lotu_summary($1,$2) as result',
+    lotu_admin_session_active: 'select public.lotu_admin_session_active($1,$2) as result'
+  }
+  const result = await db.query(functions[pathname.split('/').pop()], Object.values(body))
+  return Response.json(result.rows[0].result)
+}
+
+function context(path, {method = 'GET', body, cookie, site = origin, ip = '192.0.2.10', headers = {}, settings = env} = {}) {
+  return {
+    env: settings,
+    params: {action: path.split('/').pop().split('?')[0]},
+    request: new Request(origin + path, {
+      method,
+      headers: {Origin: site, 'Content-Type': 'application/json', 'CF-Connecting-IP': ip,
+        ...(cookie && {Cookie: cookie}), ...headers},
+      body: body === undefined ? undefined : JSON.stringify(body)
+    })
+  }
+}
+
+const base = {role: 'consumer', full_name: ' Ada Example ', phone_e164: '080 1234-5678', city_area: 'Abuja',
+  email_lower: ' Ada@Example.org ', privacy_acknowledged: true, turnstile_token: 'fixture-token', website: ''}
+const submit = (body, options) => waitlist(context('/api/waitlist', {method: 'POST', body, ...options}))
+const report = (action, options) => admin(context('/api/admin/' + action, options))
+
+test('configuration closes safely and exposes only the site key', async () => {
+  assert.deepEqual(await config(context('/api/waitlist/config')).json(), {open: true, siteKey: env.TURNSTILE_SITE_KEY})
+  const settings = {...env, TURNSTILE_SITE_KEY: '1x00000000000000000000AA'}
+  assert.deepEqual(await config(context('/api/waitlist/config', {settings})).json(), {open: false, state: 'unavailable'})
+  assert.deepEqual(await config(context('/api/waitlist/config', {settings: {...env, WAITLIST_OPEN: 'false'}})).json(),
+    {open: false, state: 'closed'})
+  assert.deepEqual(await config(context('/api/waitlist/config', {settings: {...env, SITE_ORIGIN: 'https://wrong.example'}})).json(),
+    {open: false, state: 'unavailable'})
+  assert.equal((await submit(base, {settings: {...env, PRIVACY_NOTICE_VERSION: ''}})).status, 503)
+})
+
+test('validates origin, phone, size, consent, role fields, and honeypot', async () => {
+  const before = verifyCalls
+  assert.equal(normalizePhone('234 (801) 234-5678'), '+2348012345678')
+  assert.equal(normalizePhone('+23408012345678'), null)
+  assert.equal((await submit(base, {site: 'https://other.example'})).status, 403)
+  assert.equal((await submit({...base, full_name: 'X'.repeat(8500)})).status, 413)
+  for (const body of [
+    {...base, full_name: ' '}, {...base, phone_e164: '08012'}, {...base, website: 'bot'},
+    {...base, privacy_acknowledged: false}, {...base, role: 'business_provider'},
+    {...base, role: 'repairman', primary_trade: 'carpentry', years_experience: 71}
+  ]) assert.equal((await submit(body)).status, 400)
+  assert.equal(verifyCalls, before)
+})
+
+test('rejects wrong Turnstile host, bad token and unavailable upstream', async () => {
+  verifiedHostname = 'other.example'
+  assert.equal((await submit(base)).status, 400)
+  verifiedHostname = 'lotu.example'
+  turnstileValid = false
+  assert.equal((await submit(base)).status, 400)
+  turnstileValid = true
+  upstreamDown = true
+  assert.equal((await submit(base)).status, 503)
+  upstreamDown = false
+})
+
+test('persists all roles, normalizes contacts and rejects concurrent duplicates', async () => {
+  const first = await Promise.all([submit(base), submit(base)])
+  assert.deepEqual(first.map(response => response.status).sort(), [201, 409])
+  assert.equal((await first.find(response => response.status === 201).json()).code, 'registered')
+  const duplicate = await submit({...base, phone_e164: '08112345678'})
+  assert.equal(duplicate.status, 409)
+  assert.equal(JSON.stringify(await duplicate.json()).includes('private'), false)
+  assert.equal((await submit({...base, role: 'business_provider', business_name: 'Shop', service_type: 'Salon'})).status, 201)
+  assert.equal((await submit({...base, role: 'repairman', primary_trade: 'plumbing', years_experience: 0, email_lower: ''})).status, 201)
+  const {rows} = await db.query('select * from public.waitlist_registrations order by role')
+  assert.equal(rows.length, 3)
+  assert(rows.every(row => row.phone_e164 === '+2348012345678' && row.full_name === 'Ada Example' && row.consented_at && !row.marketing_opt_in))
+  assert.equal(rows[0].email_lower, 'ada@example.org')
+  assert.equal(rows[2].email_lower, null)
+  assert.equal(rows[2].years_experience, 0)
+})
+
+test('atomic rate limiting rejects submissions beyond the window allowance', async () => {
+  const outcomes = await Promise.all(Array.from({length: 11}, () => submit(base, {ip: '192.0.2.20'})))
+  assert.equal(outcomes.filter(response => response.status === 429).length, 1)
+})
+
+test('anon and authenticated database roles cannot read, write or execute private RPCs', async () => {
+  for (const role of ['anon', 'authenticated']) {
+    await db.exec('set role ' + role)
+    try {
+      for (const sql of [
+        'select * from public.waitlist_registrations',
+        'insert into public.waitlist_registrations default values',
+        "select public.lotu_summary('{}', 7)",
+        "select public.lotu_registrations('{}', 25, 0)",
+        "select public.lotu_take_rate_slot('x', 100)",
+        "select public.lotu_admin_session_active(null, null)"
+      ]) await assert.rejects(db.query(sql), {code: '42501'})
+    } finally { await db.exec('reset role') }
+  }
+})
+
+test('rejects guest, expired and non-allowlisted admin requests', async () => {
+  const before = rpcCalls
+  for (const action of ['session', 'summary', 'registrations', 'export']) {
+    const response = await report(action)
+    assert.equal(response.status, 401)
+    assert.equal(response.headers.get('Cache-Control'), 'private, no-store')
+  }
+  assert.equal((await report('summary', {cookie: '__Host-lotu-admin=' + token(-10)})).status, 401)
+  assert.equal(rpcCalls, before)
+  verifiedEmail = 'other@example.org'
+  assert.equal((await report('summary', {cookie: '__Host-lotu-admin=' + token()})).status, 403)
+  verifiedEmail = 'approved@example.org'
+  assert.equal((await report('login', {method: 'POST', site: 'https://other.example', body: {}})).status, 403)
+  assert.equal((await report('login', {method: 'POST', body: {email: verifiedEmail, password: 'wrong'}})).status, 401)
+})
+
+test('admin login, WAT summary, filtered search, CSV and logout', async () => {
+  const response = await report('login', {method: 'POST', body: {email: verifiedEmail, password: 'fixture-password'}})
+  assert.equal(response.status, 200)
+  const setCookie = response.headers.get('Set-Cookie')
+  assert.match(setCookie, /__Host-lotu-admin=.*; Path=\/; Max-Age=\d+; HttpOnly; SameSite=Strict; Secure/)
+  assert.deepEqual(await response.json(), {ok: true})
+  const cookie = setCookie.split(';')[0]
+  await db.exec("update public.waitlist_registrations set created_at = '2026-12-16T23:30:00Z'")
+  await db.exec("update public.waitlist_registrations set full_name = '=Example' where role = 'consumer'")
+  const before = identityCalls
+  assert.equal((await report('session', {cookie})).status, 200)
+  const summary = await (await report('summary?from=2026-12-17&through=2026-12-17', {cookie})).json()
+  assert.equal(summary.total, 3)
+  assert.deepEqual(summary.roles, {consumer: 1, business_provider: 1, repairman: 1})
+  assert.deepEqual(summary.locations, [{area: 'abuja', total: 3}])
+  assert.equal(summary.trend.length, 7)
+  const filtered = {cookie, headers: {'X-Lotu-Filters': encodeURIComponent(JSON.stringify({search: '=example', location: 'ABU'}))}}
+  const rows = await (await report('registrations?role=consumer&page=1', filtered)).json()
+  assert.equal(rows.total, 1)
+  assert.equal(rows.pageSize, 25)
+  assert.equal((await (await report('registrations?role=consumer&page=2', filtered)).json()).rows.length, 0)
+  const csv = await report('export', filtered)
+  assert.match(csv.headers.get('Content-Disposition'), /^attachment/)
+  assert.match(await csv.text(), /" '=Example"|"'=Example"/)
+  assert(identityCalls >= before + 5)
+  assert.equal((await report('logout', {method: 'POST', site: 'https://other.example', cookie})).status, 403)
+  const logoff = await report('logout', {method: 'POST', cookie})
+  assert.equal(logoff.status, 200)
+  assert.match(logoff.headers.get('Set-Cookie'), /Max-Age=0/)
+  assert.equal((await report('export', {cookie})).status, 401)
+})

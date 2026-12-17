@@ -8,9 +8,68 @@ const submitLabel = submit.firstChild
 const preview = document.querySelector('#preview')
 let selected
 
-// The backend phase enables submission after privacy approval and Turnstile setup.
-const live = form.dataset.registration === 'open'
-preview.hidden = live
+let verificationWidget
+let turnstileSiteKey
+let registrationOpen = false
+const submitStatus = document.querySelector('#submit-status')
+
+function availability(message) {
+  preview.textContent = message
+  preview.hidden = !message
+}
+
+async function configureRegistration() {
+  try {
+    const response = await fetch('/api/waitlist/config', {
+      cache: 'no-store', signal: AbortSignal.timeout(5000)
+    })
+    if (!response.ok) throw new Error('Configuration unavailable')
+    const config = await response.json()
+    if (config.open !== true || typeof config.siteKey !== 'string' || !config.siteKey) {
+      availability(config.state === 'closed' ? 'The waitlist is currently closed.'
+        : 'We couldn’t check waitlist availability. Please try again later.')
+      return
+    }
+    availability('Loading the security check…')
+    const script = document.createElement('script')
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+    const unavailable = () => availability('The security check could not load. Please reload and try again.')
+    const timer = setTimeout(unavailable, 10000)
+    script.onload = () => {
+      clearTimeout(timer)
+      if (!window.turnstile) return unavailable()
+      turnstileSiteKey = config.siteKey
+      if (selected) showVerification()
+    }
+    script.onerror = () => {
+      clearTimeout(timer)
+      unavailable()
+    }
+    document.head.append(script)
+  } catch {
+    availability('We couldn’t check waitlist availability. Please try again later.')
+  }
+}
+
+function showVerification() {
+  if (!turnstileSiteKey || verificationWidget !== undefined) return
+  try {
+    verificationWidget = window.turnstile.render('#verification', {
+      sitekey: turnstileSiteKey,
+      action: 'waitlist',
+      'error-callback': () => {
+        availability('The security check is unavailable. Please reload and try again.')
+      },
+      callback: () => availability('')
+    })
+    registrationOpen = true
+    availability('')
+  } catch {
+    availability('The security check could not load. Please reload and try again.')
+  }
+}
+
+configureRegistration()
 
 for (const button of choose.querySelectorAll('[data-role]')) {
   button.addEventListener('click', () => {
@@ -24,12 +83,14 @@ for (const button of choose.querySelectorAll('[data-role]')) {
       group.hidden = group.dataset.fields !== role
       for (const field of group.querySelectorAll('input, select')) field.disabled = group.hidden
     }
+    showVerification()
     form.querySelector('h1').focus()
   })
 }
 
 change.addEventListener('click', () => {
   form.reset()
+  resetVerification()
   for (const field of controls) showError(field, '')
   feedback.textContent = ''
   form.hidden = true
@@ -100,9 +161,14 @@ function notify(message) {
   feedback.focus()
 }
 
+function resetVerification() {
+  if (verificationWidget !== undefined) window.turnstile.reset(verificationWidget)
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault()
   if (submit.matches(':disabled')) return
+  if (!registrationOpen) return notify(preview.textContent + ' No details were sent.')
   let first
   for (const field of controls) {
     if (field.disabled) continue
@@ -117,12 +183,11 @@ form.addEventListener('submit', async event => {
   }
 
   const data = registrationData()
-  if (!live || data.website) return notify('Registration is currently closed. No details were sent.')
   if (!data.turnstile_token) return notify('Complete the security check before submitting.')
 
   form.querySelector('fieldset').disabled = change.disabled = true
   submitLabel.textContent = 'Submitting…'
-  form.querySelector('[role=status]').textContent = 'Submitting…'
+  submitStatus.textContent = 'Submitting…'
   feedback.textContent = ''
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 15000)
@@ -144,7 +209,8 @@ form.addEventListener('submit', async event => {
     if (response.status === 400) {
       const result = await response.json()
       for (const field of controls) {
-        if (!field.disabled && result.fieldErrors?.[field.name]) showError(field, 'Please check this entry.')
+        const message = result.fieldErrors?.[field.name]
+        if (!field.disabled && typeof message === 'string') showError(field, message)
       }
     }
     const messages = {
@@ -160,7 +226,7 @@ form.addEventListener('submit', async event => {
     clearTimeout(timer)
     form.querySelector('fieldset').disabled = change.disabled = false
     submitLabel.textContent = 'Join Waitlist '
-    form.querySelector('[role=status]').textContent = ''
-    window.turnstile?.reset()
+    submitStatus.textContent = ''
+    resetVerification()
   }
 })
