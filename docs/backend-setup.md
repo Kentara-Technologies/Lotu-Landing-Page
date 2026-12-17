@@ -11,7 +11,7 @@ The waitlist table enforces normalized phones, nullable normalized email, role-s
 
 ## Configure environment variables
 
-Copy values to the existing ignored `.dev.vars` for local development, or use the Cloudflare Pages environment settings for the target environment.
+Copy values to the existing ignored `.dev.vars` for local development, or use the Cloudflare Worker runtime settings for the target environment.
 
 | Variable | Value |
 | --- | --- |
@@ -37,7 +37,7 @@ With Node.js 22+ installed, fill the ignored `.dev.vars` and run:
 ./scripts/dev-api.sh
 ```
 
-Open `http://127.0.0.1:8788/waitlist/` and `http://127.0.0.1:8788/admin/`. Wrangler serves `public/` and the Pages Functions. The Python preview remains available for static viewing. For disposable local registration testing, Cloudflare provides public Turnstile test keys. Use them with a local or disposable database. The code rejects test keys for a non-loopback site. [Wrangler local development](https://developers.cloudflare.com/pages/functions/local-development/) · [Turnstile test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
+Open `http://127.0.0.1:8788/waitlist/` and `http://127.0.0.1:8788/admin/`. Wrangler serves `public/` and the Worker. The Python preview remains available for static viewing. For disposable local registration testing, Cloudflare provides public Turnstile test keys. Use them with a local or disposable database. The code rejects test keys for a non-loopback site. [Wrangler local development](https://developers.cloudflare.com/workers/development-testing/) · [Turnstile test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
 
 To choose another local port, run `LOTU_DEV_PORT=8731 ./scripts/dev-api.sh` and set the local `SITE_ORIGIN` to `http://127.0.0.1:8731`. Restart Wrangler after editing bindings. The Python preview serves static files only and cannot accept registrations.
 
@@ -45,8 +45,8 @@ If your real Turnstile widget rejects localhost (error 110200), use Cloudflare�
 
 ```sh
 LOTU_DEV_PORT=8731 ./scripts/dev-api.sh \
-  --binding TURNSTILE_SITE_KEY=1x00000000000000000000AA \
-  --binding TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+  --var TURNSTILE_SITE_KEY:1x00000000000000000000AA \
+  --var TURNSTILE_SECRET_KEY:1x0000000000000000000000000000000AA
 ```
 
 For this command, use `SITE_ORIGIN=http://127.0.0.1:8731` and `WAITLIST_OPEN=true` in the ignored `.dev.vars`. Open `http://127.0.0.1:8731/waitlist/` and check each role. In `/admin/`, log in with an approved account, filter to your tests, export the CSV, and sign out. Have an authorized database operator remove only your synthetic records when finished.
@@ -54,13 +54,22 @@ For this command, use `SITE_ORIGIN=http://127.0.0.1:8731` and `WAITLIST_OPEN=tru
 
 Open `/api/waitlist/config` on the same origin as the form. `open: true` means the server has enabled the waitlist and supplied the site key. A `closed` state is explicit. An `unavailable` state means a required setting failed the configuration check. Missing or non-JSON responses usually indicate the wrong URL, a static preview, or a deployment without the API routes. An open response still requires a successful Turnstile challenge and Supabase insert.
 
-## Configure Cloudflare Pages when authorized
+## Configure Cloudflare Workers when authorized
 
-1. In **Workers & Pages**, select the Lotu Pages project. Use the repository root, no build command and `public` as the output directory. Match the Pages project name to `wrangler.toml` if you use Wrangler. The repository includes a route list for `/api/*` and `/admin`.
-2. In **Settings → Variables and Secrets**, set the variables in the table for the environment you are configuring. Use encrypted secrets for `SUPABASE_SECRET_KEY`, `TURNSTILE_SECRET_KEY`, `RATE_LIMIT_SECRET` and the administrator allowlist. Keep the site origin and widget hostname aligned with the address users visit.
-3. In **Turnstile**, create a widget for the site’s hostname and copy its site and secret keys. Keep registration closed while you confirm the approved privacy notice and run checks against the configured environment. Keep any analytics or request logging from capturing admin data, request bodies, cookies or the private search header. [Pages configuration](https://developers.cloudflare.com/pages/functions/wrangler-configuration/) · [Pages bindings](https://developers.cloudflare.com/pages/functions/bindings/)
+| Workers Builds setting | Value |
+| --- | --- |
+| Repository | `Kentara-Technologies/Lotu-Landing-Page` |
+| Worker name | `lotu-landing-page` (match `wrangler.toml`) |
+| Production branch | `main` after the migration is approved and merged |
+| Root directory | Repository root |
+| Build command | Leave blank |
+| Deploy command | `npx wrangler deploy` |
 
-Verify the deployment type before setting bindings. This repository implements **Pages Functions**. A static-only Workers deployment does not run the files in `functions/`. After an approved release, check the Pages URL before adding or switching a custom domain. Set `WAITLIST_OPEN=true` in that deployment’s production bindings only after approving the public privacy notice, including its retention wording, and setting `PRIVACY_NOTICE_VERSION` to that notice’s approved identifier.
+Wrangler bundles `worker.js` and uploads assets from `public/`. Public pages use the static asset binding. API and admin requests run the Worker first. The admin template is bundled with the Worker so Static Assets cannot serve it directly. [Workers Static Assets configuration](https://developers.cloudflare.com/workers/static-assets/binding/)
+
+Set the bindings listed above in **Workers & Pages → lotu-landing-page → Settings → Variables and Secrets** for the intended environment. Store the Supabase secret, Turnstile secret, rate-limit secret and admin allowlist as secrets. Keep `.dev.vars` local. Set `SITE_ORIGIN` to the exact Worker URL or custom-domain origin and authorize its hostname in Turnstile.
+
+Use `npx wrangler deploy --dry-run --outdir /tmp/lotu-worker-build` for a local bundle check. After deployment approval, verify the Worker preview before switching the public domain. Keep the existing Pages deployment available for rollback during that check. Confirm that `GET /api/waitlist/config` returns JSON and that `GET /api/admin/session` returns HTTP 401 to guests. Keep `WAITLIST_OPEN=false` until the privacy notice and target environment are ready.
 
 ## API behavior
 
@@ -88,4 +97,4 @@ npm install --prefix /tmp/lotu-test @electric-sql/pglite
 LOTU_TEST_PGLITE=/tmp/lotu-test/node_modules/@electric-sql/pglite/dist/index.js node tests/backend.test.mjs
 ```
 
-The suite applies the migrations to an in-memory PostgreSQL database and exercises the Pages handlers with fixture HTTP responses for Supabase and Turnstile. It uses synthetic records inside the test database.
+The suite applies the migrations to an in-memory PostgreSQL database and exercises the API handlers with fixture HTTP responses for Supabase and Turnstile. It uses synthetic records inside the test database.

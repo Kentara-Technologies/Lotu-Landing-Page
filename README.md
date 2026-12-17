@@ -4,9 +4,9 @@ Run `./scripts/dev.sh` from the repository root with Python 3.7+.
 Open http://127.0.0.1:8788/ and stop the server with Ctrl+C.
 
 The preview serves only `public/`. It requires no build, package installation or credentials.
-It does not execute Cloudflare Pages Functions. Review the noindex tags before launch.
+It does not execute the Cloudflare Worker. Review the noindex tags before launch.
 
-For Supabase, Cloudflare Pages Functions and backend tests, see [Backend setup](docs/backend-setup.md).
+For Supabase, the Cloudflare Worker and backend tests, see [Backend setup](docs/backend-setup.md).
 
 ## Frontend preview
 
@@ -18,7 +18,7 @@ For Supabase, Cloudflare Pages Functions and backend tests, see [Backend setup](
 - `/success/` shows a personalized greeting after the API confirms an insert.
   Direct visits show a neutral greeting. Shared links use the current origin.
 - `/privacy/` is a draft. Confirm retention and the public contact address before opening registration.
-- `/admin/` requires a Supabase Auth login from an approved administrator in the Functions preview.
+- `/admin/` requires a Supabase Auth login from an approved administrator in the Worker preview.
 
 ## Assets and integration
 
@@ -44,6 +44,6 @@ The photos illustrate situations. The subjects are not presented as Lotu users o
 Confirm any necessary model releases before publication, as the [Unsplash terms](https://unsplash.com/terms)
 exclude rights to recognizable people's likenesses.
 
-Reserve `functions/api/` for Pages Functions and `supabase/migrations/` for timestamped SQL.
+Reserve `functions/api/` for Worker API handlers and `supabase/migrations/` for timestamped SQL.
 For integration, copy `.dev.vars.example` to `.dev.vars` in the repository root.
 Keep secrets out of `public/` and configure hosted secrets separately.

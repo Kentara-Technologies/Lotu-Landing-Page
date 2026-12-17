@@ -25,12 +25,15 @@ export function sessionCookie(request, value = '', maxAge = 0) {
 
 function claims(token) {
   try {
-    return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    const value = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
   } catch { return {} }
 }
 
 export function sessionLifetime(token) {
-  const remaining = Math.floor(claims(token).exp - Date.now() / 1000)
+  const {exp} = claims(token)
+  if (!Number.isSafeInteger(exp)) return 0
+  const remaining = Math.floor(exp - Date.now() / 1000)
   return Number.isSafeInteger(remaining) && remaining > 0 ? Math.min(3600, remaining) : 0
 }
 

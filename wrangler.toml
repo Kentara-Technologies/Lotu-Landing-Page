@@ -1,3 +1,13 @@
 name = "lotu-landing-page"
-pages_build_output_dir = "./public"
+main = "./worker.js"
 compatibility_date = "2026-12-17"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api", "/api/*", "/admin", "/admin/*"]
+
+[[rules]]
+type = "Text"
+globs = ["**/admin/index.html"]
+fallthrough = true

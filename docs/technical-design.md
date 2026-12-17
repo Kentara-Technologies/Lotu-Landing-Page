@@ -12,7 +12,7 @@
 | LAYER | IMPLEMENTATION | RESPONSIBILITY |
 | --- | --- | --- |
 | Frontend | HTML, CSS variables, vanilla JavaScript | Public pages, accessible forms, role switching, motion and sharing. |
-| Hosting / API | Cloudflare Pages + Pages Functions (Free) | Static site, HTTPS routes and server-side form/admin endpoints. |
+| Hosting / API | Cloudflare Workers with Static Assets (Free) | Static site, HTTPS routes and server-side form/admin endpoints. |
 | Database | Supabase PostgreSQL (Free) | Waitlist storage, role segmentation, uniqueness and grouped reporting. |
 | Admin authentication | Supabase Auth + approved-admin allowlist | Protect read-only dashboard and prevent exposure of contact details. |
 | Web analytics | Cloudflare Web Analytics (Free) | Visitor trends and marketing traffic; no personal data in analytics events. |
@@ -21,12 +21,12 @@
 
 ## 02. Hosting decision and budget
 
-Lotu is a Kentara commercial product. Vercel Hobby is not the selected free host because Hobby is limited to non-commercial personal use and cannot directly connect an organization-owned Git repository. Cloudflare Pages supports a Kentara GitHub repository and free Pages Functions. Keep hosting and database on free tiers; purchase/renewal of lotu.ng is a separate, unavoidable domain cost.
+Lotu is a Kentara commercial product. Vercel Hobby is not the selected free host because Hobby is limited to non-commercial personal use and cannot directly connect an organization-owned Git repository. Cloudflare Workers Builds supports the Kentara GitHub repository and serves static assets alongside the Worker API. Keep hosting and database on free tiers; purchase/renewal of lotu.ng is a separate, unavoidable domain cost.
 
 
 ## 03. Repository, routes and deployment
 
-Repository: Kentara-Technologies / Lotu-Landing-Page. Domain: lotu.ng (not yet purchased); develop first on the generated pages.dev preview address, then configure the root domain as canonical and redirect www when purchased. Git-connected deployment from the main branch, with pull-request previews before merging.
+Repository: Kentara-Technologies / Lotu-Landing-Page. Domain: lotu.ng (not yet purchased); develop first on the generated Worker preview address, then configure the root domain as canonical and redirect www when purchased. Git-connected deployment from the main branch, with pull-request previews before merging.
 
 | ROUTE | PURPOSE |
 | --- | --- |
@@ -40,7 +40,7 @@ Repository: Kentara-Technologies / Lotu-Landing-Page. Domain: lotu.ng (not yet p
 
 ## 04. Public request path
 
-Visitor chooses role → frontend shows relevant fields → browser POSTs JSON over HTTPS to /api/waitlist → Pages Function validates and checks anti-abuse token → Function uses a server-only Supabase secret to insert into PostgreSQL → success screen appears after confirmed insertion. Never write directly to the database from unauthenticated public JavaScript.
+Visitor chooses role → frontend shows relevant fields → browser POSTs JSON over HTTPS to /api/waitlist → the Worker validates and checks anti-abuse token → the Worker uses a server-only Supabase secret to insert into PostgreSQL → success screen appears after confirmed insertion. Never write directly to the database from unauthenticated public JavaScript.
 
 
 ## 05. Field requirements
@@ -114,11 +114,11 @@ Use Cloudflare Web Analytics for privacy-conscious traffic analysis and database
 
 ## 15. Launch sequence
 
-- Use the existing Kentara GitHub repository; verify its remote and branch before configuring Cloudflare Pages previews and deployments.
+- Use the existing Kentara GitHub repository; verify its remote and branch before configuring Cloudflare Worker previews and deployments.
 - Provision Supabase Free, apply SQL schema and uniqueness constraints, enable RLS, and add private environment credentials.
 - Implement public pages, dynamic role forms, POST API, admin authentication/reporting and personalized success/sharing.
 - Enable free bot protection, validate privacy copy, test all roles and failure cases, and verify no personal data appears in logs or URLs.
-- Launch at a pages.dev preview hostname; purchase lotu.ng later, configure DNS/canonical redirects, then open public registration.
+- Launch at a Worker preview hostname; purchase lotu.ng later, configure DNS/canonical redirects, then open public registration.
 
 ## 16. Acceptance checks
 
@@ -134,7 +134,7 @@ Use Cloudflare Web Analytics for privacy-conscious traffic analysis and database
 
 ## 17. Free-tier operating constraints
 
-Free services are subject to quotas and availability changes. Supabase Free currently includes a limited database allowance and can pause projects after low activity; this is not guaranteed always-on production hosting. Cloudflare Free limits Pages Functions requests. Monitor usage and export periodic backups. Domain registration/renewal is paid and excluded from the zero-recurring-service-budget target.
+Free services are subject to quotas and availability changes. Supabase Free currently includes a limited database allowance and can pause projects after low activity; this is not guaranteed always-on production hosting. Cloudflare Free limits Worker requests. Monitor usage and export periodic backups. Domain registration/renewal is paid and excluded from the zero-recurring-service-budget target.
 
 ## Implementation contract
 

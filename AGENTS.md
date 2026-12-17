@@ -28,7 +28,7 @@ Explicit owner decisions from the task take precedence over a conflicting brief;
 
 ## Tech and scope
 - Static frontend: **HTML, CSS variables, vanilla JavaScript**. No application framework or unnecessary dependencies.
-- **Cloudflare Pages** for hosting and Pages Functions; **Supabase PostgreSQL** for waitlist. Initial hosting/database services should use free tiers; domain registration is a separate cost.
+- **Cloudflare Workers with Static Assets** for hosting and the API; **Supabase PostgreSQL** for waitlist. Initial hosting/database services should use free tiers; domain registration is a separate cost.
 - Site pages: `/`, `/waitlist/`, `/success/`, `/privacy/`, `/admin/`. No live repair or business booking features.
 - Public registration via server-side `POST /api/waitlist`, never a direct browser database insert. Client and server validation; Nigerian phone normalization; duplicate uniqueness per role; privacy acknowledgement. No confirmation emails in V1.
 - Personalized success *only after confirmed persistence*; WhatsApp, copy-link, native sharing. No personal data in URLs.

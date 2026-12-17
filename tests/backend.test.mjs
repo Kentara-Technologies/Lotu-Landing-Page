@@ -184,6 +184,16 @@ test('rejects guest, expired and non-allowlisted admin requests', async () => {
   assert.equal((await report('login', {method: 'POST', body: {email: verifiedEmail, password: 'wrong'}})).status, 401)
 })
 
+test('malformed session payloads are rejected as unauthenticated', async () => {
+  const {requireAdmin} = await import('../functions/_lib/admin-auth.js')
+  for (const payload of ['null', '[]', 'false', '{"exp":"9999999999"}', 'malformed-json']) {
+    const cookie = '__Host-lotu-admin=fixture.' + Buffer.from(payload).toString('base64url') + '.signature'
+    const result = await requireAdmin(context('/admin/', {cookie}))
+    assert.equal(result.error.status, 401)
+    assert.equal((await report('summary', {cookie})).status, 401)
+  }
+})
+
 test('admin login, WAT summary, filtered search, CSV and logout', async () => {
   const response = await report('login', {method: 'POST', body: {email: verifiedEmail, password: 'fixture-password'}})
   assert.equal(response.status, 200)
