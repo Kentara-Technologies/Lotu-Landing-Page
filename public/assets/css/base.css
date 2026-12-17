@@ -1,0 +1,32 @@
+:root {
+  --jade: #68BDA2;
+  --apricot: #F2C5A4;
+  --off-white: #F7F8F7;
+  --charcoal: #303B36;
+  --white: #FFFFFF;
+  --dark-jade: #246958;
+  --font-heading: "Sora", system-ui, sans-serif;
+  --font-body: "Nunito Sans", system-ui, sans-serif;
+}
+
+body {
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  max-width: 64rem;
+  background: var(--off-white);
+  color: var(--charcoal);
+  font: 1rem/1.5 var(--font-body);
+}
+
+h1 {
+  font: 600 2rem/1.2 var(--font-heading);
+}
+
+a {
+  color: var(--dark-jade);
+}
+
+:focus-visible {
+  outline: 3px solid var(--dark-jade);
+  outline-offset: 4px;
+}
