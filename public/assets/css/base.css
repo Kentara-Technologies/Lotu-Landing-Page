@@ -21,6 +21,7 @@
   --peach: #ffebda;
   --ink: #1e342e;
   --muted: #51635c;
+  --elevation: 0 12px 32px #2347350b, 0 2px 5px #23473506;
   --line: #dce6e1;
   --font-heading: Sora, system-ui, sans-serif;
   --font-body: "Nunito Sans", system-ui, sans-serif;
@@ -89,11 +90,12 @@ button { background: none; padding: 0; border: none; cursor: pointer }
   background: var(--mint);
   color: var(--dark-jade);
   border-radius: 99px;
-  padding: .38em 1em;
+  padding: .44em 1.12em;
+  box-shadow: 0 2px 6px #2469580d;
   font-size: .88rem;
   min-height: 0;
 }
-.pill:before { content: ""; border-radius: 50%; width: .56em; height: .56em; background: #318666 }
+.pill:before { content: ""; border-radius: 50%; width: .52em; height: .52em; background: #28785f }
 .tile { width: 56px; height: 56px; border-radius: 18px; background: var(--mint); color: var(--dark-jade); font-size: 22px }
 article:nth-child(even) .tile,button:nth-child(even) .tile { background: var(--peach); color: #8f4823 }
 .skip { position: fixed; top: -10rem; z-index: 20; background: white; padding: 12px }
@@ -112,7 +114,9 @@ header {
   align-items: center;
   justify-content: space-between;
 }
-.brand { color: var(--dark-jade); text-decoration: none; font: 750 2rem/1.4 var(--font-heading); letter-spacing: -.075em }
+.brand { display: inline-flex; align-items: center; min-height: 44px }
+.brand img { display: block; width: 72px; height: auto }
+footer .brand img { width: 86px }
 nav { display: flex; gap: clamp(20px,3vw,44px); margin-left: 5% }
 nav a,header .btn { font-size: .96rem }
 nav a { color: var(--charcoal); font-weight: 700 }
@@ -135,7 +139,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px }
 @media(max-width:760px) {
   body { padding-top: 14px; font-size: 1rem }
   header.wrap { width: 93%; padding: 7px 8px 7px 20px; top: 8px }
-  .brand { font-size: 1.65rem }
+  header .brand img { width: 61px }
+  footer .brand { margin-bottom: 12px }
   #toggle { order: 2 }
   header:has(#toggle[hidden]) { flex-wrap: wrap; border-radius: 26px; position: static }
   #toggle[hidden] + nav { order: 3; margin: auto; flex-wrap: wrap; justify-content: center; gap: 10px }

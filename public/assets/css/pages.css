@@ -1,7 +1,3 @@
-body {
-  background: radial-gradient(ellipse 55% 540px at 100% 50px,#fae8d9,transparent),
-    radial-gradient(ellipse 58% 640px at 0 0,#dcf4ec,transparent),var(--off-white);
-}
 main { margin-top: clamp(48px,6vw,88px) }
 .center { text-align: center }
 .center h1 { margin: 20px auto 14px }
@@ -13,20 +9,51 @@ main { margin-top: clamp(48px,6vw,88px) }
   padding: clamp(24px,4vw,52px);
   min-width: 0;
 }
-.roles { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; margin: 42px auto 28px }
+.waitlist main { margin-top: clamp(32px,4vw,60px) }
+#choose { max-width: 930px; margin: auto }
+.invitation {
+  background: var(--mint);
+  padding: clamp(30px,4vw,52px) 20px;
+  border-radius: 28px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.invitation:before,.invitation:after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  width: 30%;
+  aspect-ratio: 1;
+  border: 26px solid var(--jade);
+  top: 42%;
+  left: -20%;
+  z-index: -1;
+}
+.invitation:after { left: auto; right: -20%; top: auto; bottom: 42%; border-color: var(--apricot) }
+.invitation h1 { font-size: clamp(1.8rem,4vw,2.65rem); margin: 0 auto 12px }
+.invitation p { max-width: 76%; margin: auto; color: var(--charcoal); text-wrap: balance }
+.roles { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; margin: 26px auto 22px }
 .roles button {
   text-align: left;
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  padding: clamp(24px,2.6vw,36px);
-  gap: 16px;
-  transition: border-color .2s,transform .2s;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 16px;
+  align-items: center;
+  padding: clamp(22px,2.5vw,34px);
+  transition: border-color .2s, transform .2s, box-shadow .2s;
   color: var(--muted);
+  box-shadow: var(--elevation);
+  border: 1px solid transparent;
 }
+.roles button:first-child { grid-column: 1/-1; grid-template-columns: auto 1fr auto; column-gap: 24px }
+.roles button:first-child .tile { grid-row: span 2 }
+.roles button:first-child>.icon { grid-column: 3; grid-row: 1/3 }
+.roles button:not(:first-child) strong,.roles button:not(:first-child) span:nth-child(3) { grid-column: 1/-1 }
+.roles button:nth-child(3) .tile { background: var(--off-white) }
 .roles button:hover { border-color: var(--dark-jade); transform: translateY(-4px) }
 .roles strong { color: var(--ink); font: 600 clamp(1.1rem,1.6vw,1.28rem)/1.3 var(--font-heading); letter-spacing: -.04em }
-.roles button>.icon { margin-top: auto; color: var(--dark-jade); width: 26px; height: 26px }
+.roles button>.icon { grid-area: 1 / 2; color: var(--dark-jade); width: 24px; height: 24px }
 .hint { font-size: .94rem; margin-top: 12px }
 #preview { font-weight: 750 }
 #registration { max-width: 650px; text-align: left; margin: auto; padding-top: 25px }
@@ -97,7 +124,7 @@ fieldset .btn { margin-top: 24px; width: 100% }
 .row span .icon { margin-right: 8px; color: var(--dark-jade) }
 .row + .row { border-top: 1px solid var(--line) }
 .row select { width: auto; margin: 0 }
-.trend { min-height: 145px; display: grid; place-items: center; background: repeating-linear-gradient(var(--line) 0 1px,transparent 1px 36px); color: var(--muted); margin-top: 16px }
+.trend { min-height: 145px; display: grid; place-items: center; border-block: 1px solid var(--line); color: var(--muted); margin-top: 16px }
 #axis { font-size: .8rem; min-height: 32px; text-align: center }
 .records .btn { font-size: .9rem; min-height: 44px; background: #e6efec; color: var(--muted) }
 #filters { display: grid; grid-template-columns: 1.4fr repeat(4,1fr) auto; align-items: end; gap: 14px; margin: 24px 0 }
@@ -112,19 +139,24 @@ td { text-align: center; color: var(--muted); height: 128px }
   #filters { grid-template-columns: repeat(3,1fr) }
 }
 @media(max-width:900px) {
-  .roles { grid-template-columns: 1fr; max-width: 570px; margin-block: 26px; gap: 16px }
-  .roles button { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 16px; font-size: .95rem; padding: 20px; border-radius: 20px }
-  .roles .tile { grid-row: span 2 }
-  .roles button>.icon { grid-column: 3; grid-row: 1 / 3; align-self: center; margin: 0 }
   .analytics { grid-template-columns: 1fr }
   .stats,#filters { grid-template-columns: repeat(2,1fr) }
 }
+@media(max-width:760px) {
+  .invitation { max-width: 570px; margin: auto; border-radius: 22px }
+  .invitation:before,.invitation:after { width: 18%; border-width: 12px }
+  .invitation p { max-width: 94% }
+  .invitation h1 { font-size: clamp(1.55rem,7vw,1.95rem) }
+  .roles { grid-template-columns: 1fr; max-width: 570px; margin-block: 20px; gap: 16px }
+  .roles button,.roles button:first-child { grid-template-columns: auto 1fr auto; gap: 8px 12px; font-size: .95rem; padding: 18px; border-radius: 20px }
+  .roles button:first-child .tile { grid-row: 1 }
+  .roles button:not(:first-child) strong { grid-column: 2 }
+  .roles button span:nth-of-type(2) { grid-column: 1 / -1 }
+  .roles button>.icon,.roles button:first-child>.icon { grid-column: 3; grid-row: 1; width: 20px }
+  .roles .tile { width: 42px; height: 42px; min-height: 42px; border-radius: 14px; font-size: 18px }
+}
 @media(max-width:600px) {
   main { margin-top: 34px }
-  .roles button { padding: 16px; gap: 6px 12px }
-  .roles .tile { width: 42px; height: 42px; min-height: 42px; border-radius: 14px; font-size: 18px; grid-row: 1 }
-  .roles button span:nth-of-type(2) { grid-column: 1 / -1 }
-  .roles button>.icon { grid-row: 1; width: 20px }
   .panel,.dashboard .panel { padding: 18px }
   .dashboard { width: 92% }
   .stats { gap: 10px }

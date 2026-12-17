@@ -22,9 +22,9 @@ Explicit owner decisions from the task take precedence over a conflicting brief;
 ## Non-negotiable design
 - Calm, welcoming, credible, polished, *mobile-first*. Headline text left and two app mockups right on desktop; adapt gracefully on mobile.
 - Muted jade `#68BDA2`, apricot `#F2C5A4`, off-white `#F7F8F7`, charcoal `#303B36`, white `#FFFFFF`; dark jade `#246958` where contrast is needed. Sora for headings, Nunito Sans for body/UI.
-- Rounded translucent floating header; both booking paths visible side by side on desktop and stacked on mobile. No hiding a core experience behind tabs.
-- Soft reveal transitions only; respect reduced motion, accessible labels, contrast, keyboard interaction, and visible form errors.
-- Use approved Lotu branding and real Figma exports only when available. If assets are not supplied, use clearly labeled temporary visual placeholders.
+- Preserve the existing centered, floating translucent white header from the founder-provided screenshot, but replace the text-only brand with the authentic lowercase Lotu icon-plus-wordmark when supplied. Both booking paths stay side by side on desktop and stacked on mobile. Keep one understated, attractive **Coming Soon** pill in the existing hero (it is approved); avoid extra decorative hero pills or badges. No hiding core experiences behind tabs.
+- Use **no CSS gradients** anywhere in the marketing UI; retain predominantly off-white, raised white cards, selective solid jade/apricot cards, low-key accent illustrations and modest box shadows. Soft reveal transitions only; respect reduced motion, accessible labels, contrast, keyboard interaction, and visible form errors.
+- Do not synthesize a Bluetooth logo; use the official Lotu symbol plus lowercase wordmark. Keep the existing hero two-phone arrangement until approved Figma exports are available. Prefer real, licensed photographs featuring a Black electrician performing electrical repairs and a Black barber/stylist with a Black client in a hair-service scene. Use approved Lotu branding and real Figma exports only when available. Approved high-fidelity app screens are now accessible in the Figma file; use the exact nodes listed in `docs/visual-ux-brief.md` rather than older wireframes. If an export fails, preserve working temporary visuals and report the issue; do not put "AI", "Concept previews", or "Preview only" labels in the public interface. Keep the clearly visible **Coming Soon** badge.
 
 ## Tech and scope
 - Static frontend: **HTML, CSS variables, vanilla JavaScript**. No application framework or unnecessary dependencies.
@@ -44,3 +44,14 @@ Do not rewrite an existing codebase needlessly. Favor simple named modules, mean
 
 ## Definition of done
 Run available checks, verify phone and form validation, test all three roles and same-role duplicates, verify guest access is rejected by admin APIs, test mobile layouts and keyboard use, and confirm no exposed credentials. Report actual results; never call an untested feature complete.
+
+
+## Current owner-approved frontend revision
+- Keep the existing “Home repairs and local services, made simple.” hero headline and the current Codex hero/navbar layout; retain and refine the existing **Coming Soon** hero pill (small, solid jade-tinted background, clear label, no gradient), and remove only the “Concept previews” caption. The coming-soon status must be clear immediately.
+- Put “Better connections. More opportunities.” in Our Mission, **not** in the hero. The hero retains “Home repairs and local services, made simple.” and its Coming Soon pill.
+- Build a stronger, more vivid Meet Lotu / How It Works / Features presentation using solid accent cards and benefit-led, brief copy. Do not add live booking pages or invented feature guarantees.
+- Use a recognizable waitlist-page introduction, then a full-width Consumer card above side-by-side Business Service Provider and Repairman cards on desktop. No role preselected.
+- Change final CTA to “Lotu is coming to Nigeria. We’re starting in Abuja.”
+- Footer: `info@kentara.com` (must confirm validity before public launch), parent-company site `https://kentaratech.com`, privacy, Kentara attribution; no phone.
+- **Figma access verified on 17 December 2026.** Prefer the high-fidelity source frames `31:1353`, `42:235`, `42:2`, and `42:718` from file `tga7KACUKo7yQ9VuReVjDt`. Export these through a connected Figma tool if available; do not silently substitute older grayscale wireframes or make claims of an export without a saved file.
+- **Do not modify backend, waitlist API, database or deployment in a frontend-only revision.**

@@ -1,8 +1,3 @@
-.home {
-  background: radial-gradient(ellipse 48% 580px at 82% 250px,#d9f2e9,transparent),
-    radial-gradient(ellipse 46% 420px at 88% 605px,#ffe3cc,transparent),
-    linear-gradient(#f9fcf9,#fafbf8 800px,var(--off-white) 1000px);
-}
 .home main {
   overflow-x: clip;
 }
@@ -28,7 +23,7 @@ h1 em:after {
 .actions a:last-child:hover { color: var(--dark-jade); text-decoration: underline }
 .actions .btn,.closing .btn { box-shadow: 0 7px 16px #2469581c }
 
-/* The concept screens scale together with their container. */
+/* Size the frames together without stretching the 360 × 800 exports. */
 figure { container-type: inline-size; position: relative; isolation: isolate }
 figure:before,figure:after {
   content: "";
@@ -55,67 +50,49 @@ figure:after { transform: rotate(-31deg); top: 15%; border-color: #68bda235 }
 .rays { position: absolute; width: 8em; top: 1em; left: -2em; transform: rotate(-9deg) }
 .phone {
   position: absolute;
-  width: 40em;
-  height: 81em;
-  border-radius: 6.4em;
+  width: 37.5em;
+  overflow: hidden;
+  border-radius: 4em;
   background: #fff;
-  padding: 1.5em 2.4em 3em;
   border: 1.08em solid #151917;
   box-shadow: 0 0 0 .21em #737975,0 0 0 .4em #272f2d,0 4em 5em -1em #253f3440,0 1em 2em #28332a22;
   top: 1em;
-  left: 9%;
+  left: 11%;
   transform: rotate(-6deg);
 }
-.phone:nth-child(2) { top: 6em; left: 52%; transform: rotate(6deg) }
-.phone:after,.status span { background: #111; border-radius: 8em }
-.phone:after { content: ""; position: absolute; width: 13em; height: .65em; bottom: 1em; left: 33% }
-.status { display: flex; align-items: center; padding: 0 1em; font-size: 1.82em; font-weight: 900; gap: .28em }
-.status span { position: absolute; width: 5.7em; height: 1.55em; left: 36% }
-.status .icon:first-of-type { margin-left: auto }
-.status .icon { stroke-width: 2.6 }
-.app-title { font: 600 2.42em var(--font-heading); text-align: center; margin: 1.25em 0 .95em; letter-spacing: -.035em }
-.app-title svg { float: left; width: 1.05em }
-.map,.shop { border-radius: 2em; position: relative; background: url(../images/map.svg) center/cover; height: 20em }
-.map b { position: absolute; inset: 37% auto auto 43%; background: var(--dark-jade); color: white; border-radius: 50%; padding: 1.3em; box-shadow: 0 0 0 2em #68bda25c }
-.map svg,.shop svg { width: 3em; height: 3em }
-.map>svg,.shop svg { position: absolute; bottom: 1em; right: 1em; padding: .5em; width: 4em; height: 4em; border-radius: 50%; background: white }
-.loc,.cut { display: flex; gap: .5em; align-items: center; font-size: 1.95em; margin: .95em 0 1.4em }
-.loc svg,.cut svg { color: var(--dark-jade) }
-.loc svg:nth-of-type(2),.cut small { margin-left: auto }
-.phone strong { display: block; font: 600 2em var(--font-heading); letter-spacing: -.03em }
-.trades,.dates,.times { display: flex; gap: 1em; margin: 1.55em 0 2.3em }
-.trades span,.dates span,.times span,.note {
-  flex: 1;
-  text-align: center;
-  font-size: 1.62em;
-  border-radius: .8em;
-  padding: .75em 0;
-  border: .09em solid #e2e8e6;
-}
-.trades svg { display: block; margin: 0 auto .45em; width: 1.8em; height: 1.8em; color: var(--dark-jade) }
-.trades span:nth-child(2),.times span:nth-child(2) { color: var(--dark-jade); border-color: var(--dark-jade); background: #e4f6ee }
-.note { padding: .95em; margin-top: .75em; text-align: left; height: 4em; color: var(--muted); font-weight: 500; font-size: 1.85em }
-.app-btn { position: absolute; bottom: 2.25em; left: 6%; width: 88%; color: white; background: var(--dark-jade); text-align: center; font-size: 2.1em; padding: .92em 0; border-radius: .85em }
-.shop { background-image: url(../images/barber.webp); height: 16.5em; margin-bottom: 1em }
-.shop svg { bottom: auto; top: 1em }
-.phone .shopname { font-size: 2.45em }
-.shopname + .loc { color: var(--muted); font-size: 1.75em; margin: .35em 0 .55em }
-.cut { background: #fff2e7; padding: .65em; border-radius: .75em; margin-block: .7em }
-.cut small { font-size: .85em }
-.dates b { display: block; font-size: 1.26em; margin-top: .3em }
-.dates span:nth-child(3) { background: var(--dark-jade); color: white }
-.times,.dates { margin-block: .9em 1.2em }
-figcaption { margin-top: 28px; font-size: .8rem; text-align: center; color: #526058 }
+.phone:nth-child(2) { top: 6em; left: 51%; transform: rotate(6deg) }
+.phone img { display: block; width: 100%; height: auto }
+figcaption { margin-top: 18px; font-size: .8rem; text-align: center; color: #526058 }
 
 .block { padding-block: clamp(48px,6vw,84px); text-align: center }
 .pair,.grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 28px; margin-top: 40px; text-align: left }
 .grid { grid-template-columns: repeat(3,1fr) }
 article h3 { margin: 22px 0 10px }
 .scenarios { background: white; border-radius: 50% 50% 0 0 / 4vw 4vw 0 0 }
-.scenarios img { width: 100%; height: auto; aspect-ratio: 2; object-fit: cover; border-radius: 26px; display: block }
-.scenarios small { display: block; margin-top: 30px }
+.scenarios img { width: 100%; height: auto; aspect-ratio: 1.78; object-fit: cover; border-radius: 26px; display: block }
+.scenarios article + article img { object-position: 50% 30% }
+.scenarios h3 { text-wrap: pretty }
+.scenarios p { max-width: 52ch }
 .label { color: var(--dark-jade); font: 850 .9rem var(--font-body); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 20px }
 .meet p,#mission h3 { max-width: 760px; margin: auto; line-height: 1.35 }
+.meet { position: relative }
+.meet div { max-width: 620px; margin: 20px auto 0; color: var(--muted) }
+.meet em { white-space: normal }
+.meet em + em { color: #985136 }
+.meet:before,.meet:after {
+  content: "";
+  position: absolute;
+  top: 42%;
+  width: 9%;
+  aspect-ratio: 1.75;
+  border: 9px solid var(--jade);
+  border-bottom: 0;
+  border-radius: 100px 100px 0 0;
+  transform: rotate(-48deg);
+}
+.meet:before { left: 3% }
+.meet:after { right: 3%; border-color: var(--apricot); transform: rotate(48deg) }
+#how article,.grid article { box-shadow: var(--elevation) }
 #how,.features { padding-top: 20px }
 #how article,.audience article { padding: clamp(24px,3.2vw,46px); border-radius: 30px; background: var(--mint) }
 #how article + article { background: var(--peach) }
@@ -124,11 +101,50 @@ article h3 { margin: 22px 0 10px }
 ol { list-style: none; padding: 0; margin: 24px 0 0; counter-reset: step }
 li { display: flex; gap: 14px; margin-top: 16px }
 li:before { content: counter(step); counter-increment: step; font-weight: 800; border-radius: 50%; background: #fffc; width: 1.8em; height: 1.8em; text-align: center; flex: none }
-#mission,.closing { background: radial-gradient(ellipse 80% 145% at top left, var(--mint),transparent),linear-gradient(120deg,#f4fcf7,var(--peach)) }
-#mission h3 { font-size: clamp(1.6rem,3vw,2.25rem) }
-#mission p { max-width: 670px; margin: 20px auto 0 }
-.closing { border-radius: 32px; padding-inline: 24px }
+/* Wide feature cards show the corresponding product screens. */
+.features .grid { grid-template-columns: repeat(6,1fr) }
+.features article {
+  grid-column: span 2;
+  padding: clamp(22px,2.5vw,36px);
+  background: white;
+  border-radius: 28px;
+  position: relative;
+  overflow: hidden;
+}
+.features article:nth-child(-n+2) { grid-column: span 3; background: var(--mint); padding-right: 42% }
+.features article:nth-child(2) { background: var(--peach) }
+.features article:nth-child(-n+2) .tile,.audience article:not(:first-child) .tile { background: white }
+.sample { position: absolute; top: 12%; right: 4%; width: 34% }
+.sample img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 6px 26px #1c34271a }
+#mission { background: var(--dark-jade); position: relative; overflow: hidden }
+#mission:before,#mission:after {
+  content: "";
+  position: absolute;
+  width: 36%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #ffffff36;
+  left: -24%;
+  top: -50%;
+}
+#mission:after { left: auto; right: -24%; top: 25% }
+#mission .label { color: var(--peach) }
+#mission h3 { font-size: clamp(1.6rem,3vw,2.25rem); color: white; max-width: 550px }
+#mission p { max-width: 670px; margin: 20px auto 0; color: white }
+.audience article:nth-child(2) { background: var(--peach) }
+.audience article:nth-child(3) { background: var(--mint) }
+.closing { border-radius: 32px; padding-inline: 24px; background: white; box-shadow: var(--elevation) }
+.closing h2 { max-width: 620px; margin: auto }
 .closing p { margin: 12px 0 24px }
+@media(max-width:1100px) {
+  .meet:before,.meet:after { display: none }
+  #mission:before { left: -33%; top: -18% }
+  #mission:after { right: -33%; top: 65% }
+  .features .grid { gap: 18px }
+  .features article:nth-child(-n+2) { display: flex; flex-direction: column; align-items: start; padding-right: 22px }
+  .features article:nth-child(-n+2) p { margin-bottom: 22px }
+  .sample { position: static; margin: auto auto -32px; width: min(90%,265px); max-height: 315px; overflow: hidden; border-radius: 20px 20px 0 0 }
+}
 @media(max-width:960px) {
   .hero { grid-template-columns: 48% 52% }
   h1 { font-size: 4.42vw }
@@ -137,7 +153,6 @@ li:before { content: counter(step); counter-increment: step; font-weight: 800; b
   .grid { gap: 18px }
 }
 @media(max-width:760px) {
-  .home { background: radial-gradient(ellipse 75% 350px at 25% 600px,#d9f2e9,transparent),radial-gradient(ellipse 80% 340px at 95% 690px,#ffe3cc,transparent),#fafbf8 }
   .hero { display: block; padding: 44px 0 36px }
   .intro { padding-bottom: 45px; text-align: center }
   h1 { font-size: clamp(1.8rem,9vw,2.4rem); margin: 16px 0 20px }
@@ -147,12 +162,13 @@ li:before { content: counter(step); counter-increment: step; font-weight: 800; b
   figure { max-width: 450px; margin: auto }
   figcaption { font-size: .75rem; margin-top: 21px }
   .grid,.pair { grid-template-columns: 1fr; gap: 32px; margin-top: 26px }
-  .features .grid { text-align: center }
+  .features .grid { grid-template-columns: 1fr }
+  .features .grid article { grid-column: auto }
   article h3 { margin-top: 16px }
   .audience .grid,#how .pair { gap: 16px }
 }
 
-#expand { color: var(--dark-jade); min-height: 44px; font-weight: 800; margin-left: 10px; text-decoration: underline; text-underline-offset: 3px }
+#expand { color: var(--dark-jade); min-height: 44px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px }
 #expand .icon { margin-left: 2px }
 body:has(dialog[open]) { overflow: hidden }
 dialog { width: min(95%,840px); max-height: 92dvh; padding: 0 12px 24px; background: var(--off-white); border: 0; border-radius: 24px; text-align: center; container-type: inline-size }
@@ -161,7 +177,7 @@ dialog form { display: flex; align-items: center; justify-content: space-between
 dialog h2 { font-size: 1.2rem }
 dialog button { width: 44px; height: 44px }
 dialog p { font-size: .94rem; margin: 0 auto 22px; max-width: 44ch }
-.enlarged { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; font-size: min(2.4cqw,9px); line-height: 1.3; font-weight: 700; color: var(--ink); text-align: left }
+.enlarged { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; font-size: min(2.5cqw,9px); line-height: 1.3; font-weight: 700; color: var(--ink); text-align: left }
 .enlarged .phone { position: relative; transform: none; inset: auto; box-shadow: 0 0 0 .25em #737975 }
 @media(min-width:780px) {
   .enlarged { font-size: min(1.12cqw,9px) }

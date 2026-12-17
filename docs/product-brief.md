@@ -1,8 +1,8 @@
 # Lotu Landing Page — Product Brief
 
-**Version:** 1.2  
+**Version:** 1.4  
 **Date:** 17 December 2026  
-**Status:** Development reference
+**Status:** Approved frontend refinement — corrected Coming Soon treatment and verified Figma high-fidelity designs
 
 > A clear introduction to Lotu. Two booking experiences. One relevant Abuja waitlist.
 
@@ -31,7 +31,7 @@ Lotu is an upcoming Nigerian platform for booking professional repairmen and sch
 
 ## 04. Scope and tone
 
-Public focus: Abuja, Nigeria. The initial Gwarinpa operating area is captured in waitlist/pilot qualification, not promoted as a nationwide live service. Primary feelings: trust, comfort, excitement and professionalism. Copy is warm, direct and free of exaggerated claims.
+Public message: **"Lotu is coming to Nigeria. We’re starting in Abuja."** The brand is for Nigerian audiences nationwide, while Abuja is the initial rollout. The Gwarinpa-first pilot is an internal operating detail captured during waitlist qualification; do not claim immediate nationwide availability. Primary feelings: trust, comfort, excitement and professionalism. Copy is warm, direct and free of exaggerated claims.
 
 Initial repair categories: electrical work, plumbing and carpentry. Business-service categories are not yet finalized; barbering or salon bookings may be used as illustrative examples only, not availability claims.
 
@@ -52,15 +52,15 @@ The success and privacy pages are supporting routes, not additional marketing pa
 
 | SECTION | CORE CONTENT |
 | --- | --- |
-| Hero | Lotu positioning, two app previews, Coming Soon label and primary Join Waitlist CTA. |
-| The problem | Two scenarios: an urgent household repair and a scheduled local business service. |
-| Meet Lotu | Concise definition of the platform and its two separate experiences. |
-| How it works | Two always-visible, side-by-side pathways with distinct booking steps. |
-| Features | Repair request matching; local business discovery; appointment scheduling; booking coordination; saving and rebooking preferred repairmen. |
+| Hero | Keep the existing headline “Home repairs and local services, made simple.”, left-aligned copy and CTA, and two angled phone mockups on the right. **Retain and refine the existing Coming Soon pill**, with a subtle solid jade tint and readable label; do not add other decorative pills or badges. |
+| The problem | Two relatable scenarios using licensed real photography of Black people: **an electrician doing household electrical work**, and a **customer receiving a hair appointment** from a service business. Explain both problems and the distinct Lotu paths. |
+| Meet Lotu | A more vivid but still concise explanation of both distinct booking experiences, with purposeful visual treatments and no extra pseudo-features. |
+| How it works | Two always-visible, side-by-side paths with short, practical steps. Buttons on marketing panels should lead to the waitlist, not nonexistent live booking routes. |
+| Features | Four or five specific advantages told as user benefits: describe a repair problem and be matched, discover nearby service businesses, select an appointment time, track bookings in one place, and save/rebook preferred providers where planned. Avoid vague headings without context. |
 | Commission | Reserved provider-pricing section. Only publish approved, accurate pricing when finalized. |
-| Our mission | Support skilled work, simplify local services and create meaningful opportunities; mentorship is a longer-term aspiration. |
-| Made for you | Concise benefits for consumers, repairmen and business service providers. |
-| Final CTA and footer | Invite Abuja visitors to the waitlist; provide contact, privacy and Kentara attribution. |
+| Our mission | Lead with the brand line **“Better connections. More opportunities.”** Explain service access, dignified skilled work and lasting earning opportunities. Mention future mentorship only as an aspiration. |
+| Made for you | Three distinctive but restrained audience cards: Consumers, Business Service Providers, Repairmen; explain a specific outcome for each. |
+| Final CTA and footer | **“Lotu is coming to Nigeria. We’re starting in Abuja.”** Invite relevant nationwide interest without implying nationwide service at launch. Footer: `info@kentara.com` (verify address before publishing), `https://kentaratech.com`, privacy and “A product by Kentara Technologies.” No phone number. |
 
 
 ## 07. Example visitor scenarios
@@ -72,7 +72,7 @@ The success and privacy pages are supporting routes, not additional marketing pa
 
 ## 08. Publication rules
 
-Use “Coming Soon” without a fixed release date. Describe verification, safety and accountability as product priorities, not as completed guarantees. Never present concept screens as released features or publish unapproved commission/deposit amounts.
+Use “Coming Soon” without a fixed release date or unapproved nationwide coverage. Describe verification, safety and accountability as planned product priorities, not completed guarantees. Never imply the app is live, and never publish unapproved commission/deposit amounts. Public UI should not contain internal production commentary such as “AI-generated”, “concept preview”, “illustrated with AI” or “preview only”. Screens must be truthful representations of planned, unreleased interfaces; use established Coming Soon messaging rather than technical disclaimers.
 
 
 ## 09. Registration entry
@@ -111,3 +111,15 @@ Lotu aims to make professional local services easier to access while helping rep
 ## 14. Source alignment
 
 Based on the Kentara Service Marketplace Product Brief v0.5 (25 November 2026), UX Planning Report v1.1 (27 November 2026), approved Lotu brand direction and founder decisions (15–17 December 2026). Product economics and launch operations remain governed by the separate app product brief.
+
+
+## 15. Copy direction for the visual refinement
+
+- Keep the existing hero heading and two distinct booking explanations. Use short, expressive headings followed by one or two useful sentences, not generic one-line marketing slogans.
+- “Marketing copy” means the words visitors read on the page: headlines, feature explanations, calls to action and mission text. Write with warmth and clarity, without superlatives or invented guarantees.
+- The tagline “Better connections. More opportunities.” belongs in **Our Mission**, not a hero badge.
+- Consumer is the most prominent waitlist role: a full-width card on the first row, with Business Service Provider and Repairman in two columns below on desktop. On mobile all three cards stack, with no card automatically selected.
+- The waitlist page needs its own clearly differentiated introductory banner/title, not a homepage lookalike.
+- Do not add “Explore repairs” or “Explore services” links to nonexistent app booking flows; landing-page actions should navigate to relevant on-page explanations or the waitlist.
+- The existing **Coming Soon** pill is approved and must remain visible in the hero. Refine it aesthetically; do not replace it with a generic "previews" notice.
+- Use the verified high-fidelity Figma screens for app imagery, favoring the real Consumer Home / Repairs Hub / Storefront / date-and-time flows; do not use grayscale wireframes when high-fidelity versions exist.

@@ -1,8 +1,8 @@
 # Lotu Landing Page — Technical Design Document
 
-**Version:** 1.0  
+**Version:** 1.2  
 **Date:** 17 December 2026  
-**Status:** Approved working specification
+**Status:** Development reference — frontend refinement and confirmed Figma frame sources
 
 > A static website, one secure registration endpoint, a structured database and a protected read-only dashboard.
 
@@ -139,3 +139,17 @@ Free services are subject to quotas and availability changes. Supabase Free curr
 ## Implementation contract
 
 See `docs/waitlist-contract.md` for the exact form payload, SQL schema, API response codes, and protected read-only dashboard requirements. All other implementation guidance is contained in `AGENTS.md` and these briefs.
+
+
+## 18. Frontend refinement scope (December 2026)
+
+The approved architectural stack, database design, API contract, hosting choice and security boundaries are **unchanged**. This revision is for the UI and copy only. Do not add backend services or alter form/API field semantics while refining the appearance.
+
+- Retain existing page URLs and frontend scripts, forms, validation hooks, responsive behavior and admin dashboard shell.
+- Remove gradient backgrounds in CSS and avoid substituting blurred gradient-like glows. Use solid backgrounds, accent cards and soft shadows. **Preserve and refine the existing visible Coming Soon badge** in the hero; it is a deliberate product-status indicator, not a decorative pill.
+- Replace the text-only logo with the genuine lowercase Lotu icon-plus-wordmark once the file is available at `public/assets/brand/lotu-logo.svg` (or a documented transparent image alternative). Do not draw a generic Bluetooth trademark symbol.
+- Export the **verified high-fidelity** Figma nodes (file `tga7KACUKo7yQ9VuReVjDt`): `31:1353` Consumer Home, `42:235` Repairs Hub, `42:2` Business Storefront, `42:718` Select Date & Time. Save as `public/assets/images/app/consumer-home.png`, `repairs-hub.png`, `business-storefront.png`, `select-date-time.png`. This must use the actual exported frames, not recreations or earlier wireframes. If Codex cannot access Figma, retain usable previews temporarily and flag the issue rather than making up files.
+- Use licensed real stock photographs. Before copying any asset into `public/assets/images/`, verify its source and license and add a small source/attribution comment to the project’s existing README or another already-existing repository record, if required by its terms.
+- Keep all new navigation CTAs actionable; marketing visuals do not link to nonexistent app booking pages.
+- Footer email is requested as `info@kentara.com`, **subject to verifying that the mailbox exists before production publication**. Link to `https://kentaratech.com` for parent-company information. Omit a phone number.
+- Confirm the national positioning (“coming to Nigeria; starting in Abuja”) does not incorrectly promise nationwide availability at initial launch.

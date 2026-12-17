@@ -43,10 +43,11 @@ if (previews?.showModal) {
   expand.addEventListener('click', () => {
     const enlarged = previews.querySelector('.enlarged')
     if (!enlarged.children.length) {
-      for (const phone of document.querySelectorAll('.devices .phone')) {
-        const copy = phone.cloneNode(true)
-        copy.querySelector('.status').setAttribute('aria-hidden', 'true')
-        enlarged.append(copy)
+      for (const screen of document.querySelectorAll('.devices img, .sample img')) {
+        const frame = document.createElement('div')
+        frame.className = 'phone'
+        frame.append(screen.cloneNode())
+        enlarged.append(frame)
       }
     }
     previews.showModal()
