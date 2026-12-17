@@ -1,0 +1,138 @@
+body {
+  background: radial-gradient(ellipse 55% 540px at 100% 50px,#fae8d9,transparent),
+    radial-gradient(ellipse 58% 640px at 0 0,#dcf4ec,transparent),var(--off-white);
+}
+main { margin-top: clamp(48px,6vw,88px) }
+.center { text-align: center }
+.center h1 { margin: 20px auto 14px }
+.panel,.roles button {
+  border-radius: 28px;
+  background: white;
+  box-shadow: 0 12px 42px #2a443c08;
+  border: 1px solid var(--line);
+  padding: clamp(24px,4vw,52px);
+  min-width: 0;
+}
+.roles { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; margin: 42px auto 28px }
+.roles button {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: clamp(24px,2.6vw,36px);
+  gap: 16px;
+  transition: border-color .2s,transform .2s;
+  color: var(--muted);
+}
+.roles button:hover { border-color: var(--dark-jade); transform: translateY(-4px) }
+.roles strong { color: var(--ink); font: 600 clamp(1.1rem,1.6vw,1.28rem)/1.3 var(--font-heading); letter-spacing: -.04em }
+.roles button>.icon { margin-top: auto; color: var(--dark-jade); width: 26px; height: 26px }
+.hint { font-size: .94rem; margin-top: 12px }
+#preview { font-weight: 750 }
+#registration { max-width: 650px; text-align: left; margin: auto; padding-top: 25px }
+#change,.sharing button,#filters button {
+  color: var(--dark-jade);
+  min-height: 44px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+#change:hover,.sharing button:hover,#filters button:hover { text-decoration: underline }
+#registration h1 { font-size: clamp(1.7rem,3vw,2.15rem); margin-top: 12px }
+#registration h1:focus,#feedback:focus { outline: none }
+fieldset { border: 0; padding: 0; margin: 24px 0 0; min-width: 0 }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.field { margin-top: 16px }
+label { font-size: 1rem; font-weight: 750; display: block }
+label small { font-weight: 500 }
+input:not([type=checkbox]),select {
+  display: block;
+  margin-top: 6px;
+  padding: 10px 14px;
+  min-height: 48px;
+  width: 100%;
+  min-width: 0;
+  background: white;
+  border: 1px solid #879990;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+::placeholder { color: #63726b; opacity: 1 }
+input[aria-invalid=true],select[aria-invalid=true] { border-color: #aa3028 !important }
+.error,#feedback { display: block; color: #a32822; font-weight: 700; margin-top: 6px; font-size: .95rem }
+.check { display: flex; align-items: center; font-weight: 550; gap: 12px; cursor: pointer; min-height: 44px }
+input[type=checkbox] { accent-color: var(--dark-jade); width: 21px; height: 21px; flex: none; margin: 0 }
+.notice { background: #edf7f3; color: #32574a; font-size: .95rem; border-radius: 16px; padding: 16px; margin-top: 26px }
+fieldset .btn { margin-top: 24px; width: 100% }
+#feedback:not(:empty) { margin-top: 18px }
+:disabled { cursor: not-allowed }
+.prose { max-width: 780px; overflow-wrap: anywhere }
+.prose h1 { margin: 22px 0 }
+.prose h2 { margin: 32px 0 12px; font-size: 1.35rem; letter-spacing: -.025em }
+.prose p + p { margin-top: 14px }
+.prose li { margin-bottom: 6px }
+.welcome { max-width: 650px; overflow-wrap: anywhere }
+.welcome .tile { border-radius: 50%; width: 80px; height: 80px; font-size: 32px }
+.sharing { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px 28px; max-width: 330px; margin: 32px auto 10px }
+.sharing .btn { width: 100% }
+.welcome [role=status] { margin-bottom: 20px; font-weight: 700 }
+#return { display: inline-flex; align-items: center; min-height: 44px }
+
+/* Read-only dashboard */
+.admin main { margin-top: 48px }
+.dashboard h1 { font-size: clamp(1.7rem,3vw,2.2rem); margin-bottom: 8px }
+.dashboard .notice { background: #fff3e7; color: #744222; border: 1px solid #efdaca }
+.notice .icon { margin-right: 8px }
+.dashboard .panel { padding: 24px; border-radius: 20px }
+.dashboard h2 { font-size: 1.15rem; letter-spacing: -.02em }
+.stats,.analytics { display: grid; gap: 18px; margin: 20px 0; grid-template-columns: repeat(4,1fr) }
+.stats h2,.analytics p { font: 700 .95rem var(--font-body); color: var(--muted) }
+.stats strong { font-size: 2rem; color: var(--dark-jade) }
+.analytics { grid-template-columns: 2fr 3fr }
+.analytics p { margin: 6px 0 12px }
+.row { display: flex; gap: 10px; justify-content: space-between; align-items: center; font-size: .96rem; min-height: 48px }
+.row span .icon { margin-right: 8px; color: var(--dark-jade) }
+.row + .row { border-top: 1px solid var(--line) }
+.row select { width: auto; margin: 0 }
+.trend { min-height: 145px; display: grid; place-items: center; background: repeating-linear-gradient(var(--line) 0 1px,transparent 1px 36px); color: var(--muted); margin-top: 16px }
+#axis { font-size: .8rem; min-height: 32px; text-align: center }
+.records .btn { font-size: .9rem; min-height: 44px; background: #e6efec; color: var(--muted) }
+#filters { display: grid; grid-template-columns: 1.4fr repeat(4,1fr) auto; align-items: end; gap: 14px; margin: 24px 0 }
+#filters label { min-width: 0; font-size: .9rem }
+#filters input,#filters select { padding-inline: 8px }
+#filters button { font-size: .92rem }
+.table-wrap { overflow: auto }
+table { width: 100%; border-collapse: collapse; font-size: .95rem }
+th { background: var(--off-white); text-align: left; white-space: nowrap; padding: 14px }
+td { text-align: center; color: var(--muted); height: 128px }
+@media(max-width:1160px) {
+  #filters { grid-template-columns: repeat(3,1fr) }
+}
+@media(max-width:900px) {
+  .roles { grid-template-columns: 1fr; max-width: 570px; margin-block: 26px; gap: 16px }
+  .roles button { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 16px; font-size: .95rem; padding: 20px; border-radius: 20px }
+  .roles .tile { grid-row: span 2 }
+  .roles button>.icon { grid-column: 3; grid-row: 1 / 3; align-self: center; margin: 0 }
+  .analytics { grid-template-columns: 1fr }
+  .stats,#filters { grid-template-columns: repeat(2,1fr) }
+}
+@media(max-width:600px) {
+  main { margin-top: 34px }
+  .roles button { padding: 16px; gap: 6px 12px }
+  .roles .tile { width: 42px; height: 42px; min-height: 42px; border-radius: 14px; font-size: 18px; grid-row: 1 }
+  .roles button span:nth-of-type(2) { grid-column: 1 / -1 }
+  .roles button>.icon { grid-row: 1; width: 20px }
+  .panel,.dashboard .panel { padding: 18px }
+  .dashboard { width: 92% }
+  .stats { gap: 10px }
+  .stats .panel { padding: 14px }
+  #filters { grid-template-columns: 1fr }
+  .row { flex-wrap: wrap }
+  #axis { flex-wrap: nowrap; font-size: .73rem; gap: 5px }
+  .records .btn { padding: .55em .85em }
+  .dashboard h2 { font-size: 1rem }
+}
+.trend span { background: white; padding: 4px 12px }
