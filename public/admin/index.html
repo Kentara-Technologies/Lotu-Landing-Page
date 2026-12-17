@@ -4,17 +4,74 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Admin | Lotu</title>
+  <link rel="icon" href="/assets/brand/temporary-icon.svg" type="image/svg+xml">
+  <meta name="description" content="Lotu is coming to Abuja. Request repairs or schedule appointments with local service businesses.">
+  <title>Waitlist dashboard | Lotu</title>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/sora.woff2">
   <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/pages.css">
+  <script src="/assets/js/site.js" defer></script>
+  <script src="/assets/js/admin.js" defer></script>
 </head>
-<body>
-  <main>
-    <h1>Admin</h1>
-    <p>Development preview. The dashboard is unavailable.</p>
-    <a href="/">Back to Lotu</a>
+<body class="admin">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a class="brand" href="/" aria-label="Lotu home">Lotu</a>
+    <button id="toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav" hidden><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#menu"></use></svg><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#x"></use></svg></button>
+    <nav id="nav" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/#how">How It Works</a>
+      <a href="/#mission">Our Mission</a>
+    </nav>
+    <span class="pill">Admin</span>
+  </header>
+  <main id="main">
+    <div class="wrap dashboard">
+      <h1>Waitlist overview</h1>
+      <p>Abuja pilot · West Africa Time (UTC+1)</p>
+      <p class="notice"><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#lock-keyhole"></use></svg> Dashboard preview. Registration data and exports are unavailable until secure admin access is connected.</p>
+      <div class="stats">
+        <div class="panel"><h2>Total registrations</h2><strong aria-label="Unavailable">—</strong></div>
+        <div class="panel"><h2>Today</h2><strong aria-label="Unavailable">—</strong></div>
+        <div class="panel"><h2>Yesterday</h2><strong aria-label="Unavailable">—</strong></div>
+        <div class="panel"><h2>Last 7 days</h2><strong aria-label="Unavailable">—</strong></div>
+      </div>
+      <div class="analytics">
+        <section class="panel">
+          <h2>Daily summary</h2>
+          <p>Yesterday by role</p>
+          <div class="row"><span><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#user-round"></use></svg> Consumer</span> —</div><div class="row"><span><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#store"></use></svg> Business Service Provider</span> —</div><div class="row"><span><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#hard-hat"></use></svg> Repairman</span> —</div>
+        </section>
+        <section class="panel">
+          <div class="row"><h2>Daily registrations</h2><select id="period" aria-label="Trend period"><option value="7">7 days</option><option value="30">30 days</option></select></div>
+          <div class="trend"><span>Trend unavailable</span></div>
+          <div id="axis" class="row"></div>
+        </section>
+      </div>
+      <section class="panel records">
+        <div class="row"><h2>Registrations</h2><button class="btn" disabled><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#download"></use></svg> Export CSV</button></div>
+        <form id="filters">
+          <label>Role<select id="role"><option value="">All roles</option><option value="consumer">Consumer</option><option value="business_provider">Business Service Provider</option><option value="repairman">Repairman</option></select></label>
+          <label>Location<input type="search" placeholder="City or area"></label>
+          <label>Service or trade<input type="search" placeholder="All services"></label>
+          <label>From<input type="date" id="start"></label>
+          <label>Through<input type="date" id="end"></label>
+          <button type="reset">Clear filters</button>
+        </form>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable registrations">
+          <table><thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Location</th><th scope="col">Service or trade</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col">Joined</th></tr></thead>
+          <tbody><tr><td colspan="7"><span role="status">Records unavailable</span></td></tr></tbody></table>
+        </div>
+      </section>
+    </div>
   </main>
   <footer>
-    <p>A product by Kentara Technologies.</p>
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Lotu home">Lotu</a>
+      <span>A product by Kentara Technologies</span>
+      <a href="mailto:business@kentaratech.com">business@kentaratech.com</a>
+      <a href="/privacy/">Privacy</a>
+    </div>
   </footer>
 </body>
 </html>

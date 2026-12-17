@@ -4,17 +4,49 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Welcome to Lotu | Lotu</title>
+  <link rel="icon" href="/assets/brand/temporary-icon.svg" type="image/svg+xml">
+  <meta name="description" content="Lotu is coming to Abuja. Request repairs or schedule appointments with local service businesses.">
+  <title>Welcome | Lotu</title>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/sora.woff2">
   <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/pages.css">
+  <script src="/assets/js/site.js" defer></script>
+  <script src="/assets/js/success.js" defer></script>
 </head>
-<body>
-  <main>
-    <h1>Welcome to Lotu</h1>
-    <p>Development preview. This preview does not confirm a registration.</p>
-    <a href="/">Back to Lotu</a>
+<body class="success">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a class="brand" href="/" aria-label="Lotu home">Lotu</a>
+    <button id="toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav" hidden><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#menu"></use></svg><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#x"></use></svg></button>
+    <nav id="nav" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/#how">How It Works</a>
+      <a href="/#mission">Our Mission</a>
+    </nav>
+    <a class="btn" href="/waitlist/">Join Waitlist <svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#arrow-right"></use></svg></a>
+  </header>
+  <main id="main">
+    <section class="panel center wrap welcome">
+      <span class="tile"><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#heart"></use></svg></span>
+      <h1>Welcome to Lotu</h1>
+      <p id="welcome">Lotu is coming to Abuja. Explore the waitlist or share it with someone you know.</p>
+      <div class="sharing">
+        <a class="btn" id="whatsapp" target="_blank" rel="noopener noreferrer" hidden><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#message-circle"></use></svg> Share on WhatsApp</a>
+        <button id="copy" hidden><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#copy"></use></svg> Copy link</button>
+        <button id="share" hidden><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#share-2"></use></svg> Share</button>
+      </div>
+      <input type="text" aria-label="Waitlist link" readonly hidden>
+      <p role="status"></p>
+      <a id="return" href="/waitlist/">Visit the waitlist</a>
+    </section>
   </main>
   <footer>
-    <p>A product by Kentara Technologies.</p>
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Lotu home">Lotu</a>
+      <span>A product by Kentara Technologies</span>
+      <a href="mailto:business@kentaratech.com">business@kentaratech.com</a>
+      <a href="/privacy/">Privacy</a>
+    </div>
   </footer>
 </body>
 </html>

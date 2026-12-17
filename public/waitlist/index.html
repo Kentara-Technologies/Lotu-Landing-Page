@@ -4,17 +4,94 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Waitlist | Lotu</title>
+  <link rel="icon" href="/assets/brand/temporary-icon.svg" type="image/svg+xml">
+  <meta name="description" content="Lotu is coming to Abuja. Request repairs or schedule appointments with local service businesses.">
+  <title>Join the Abuja waitlist | Lotu</title>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/sora.woff2">
   <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/pages.css">
+  <script src="/assets/js/site.js" defer></script>
+  <script src="/assets/js/waitlist.js" defer></script>
 </head>
-<body>
-  <main>
-    <h1>Waitlist</h1>
-    <p>Development preview. Registration is not open yet.</p>
-    <a href="/">Back to Lotu</a>
+<body class="waitlist">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a class="brand" href="/" aria-label="Lotu home">Lotu</a>
+    <button id="toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav" hidden><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#menu"></use></svg><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#x"></use></svg></button>
+    <nav id="nav" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/#how">How It Works</a>
+      <a href="/#mission">Our Mission</a>
+    </nav>
+    <a class="btn" href="#main">Waitlist <svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#arrow-right"></use></svg></a>
+  </header>
+  <main id="main">
+    <div class="wrap center">
+      <div id="choose">
+        <span class="pill">Coming Soon</span>
+        <h1>Join the Lotu waitlist</h1>
+        <p>How would you like to use Lotu in Abuja?</p>
+        <div class="roles">
+          <button type="button" data-role="consumer" aria-controls="registration">
+            <span class="tile"><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#user-round"></use></svg></span>
+            <strong>Consumer</strong><span>I want to request repairs or book appointments with local businesses.</span>
+            <svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#arrow-right"></use></svg>
+          </button>
+          <button type="button" data-role="business_provider" aria-controls="registration">
+            <span class="tile"><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#store"></use></svg></span>
+            <strong>Business Service Provider</strong><span>I want nearby customers to find my business and book my services.</span>
+            <svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#arrow-right"></use></svg>
+          </button>
+          <button type="button" data-role="repairman" aria-controls="registration">
+            <span class="tile"><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#hard-hat"></use></svg></span>
+            <strong>Repairman</strong><span>I want to receive local repair requests that match my trade.</span>
+            <svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#arrow-right"></use></svg>
+          </button>
+        </div>
+        <p class="hint">You can join in more than one role. Register separately for each.</p>
+        <noscript>Please enable JavaScript to choose your role.</noscript>
+      </div>
+      <form class="panel" id="registration" aria-describedby="preview" action="/api/waitlist" method="post" novalidate hidden>
+        <button type="button" id="change"><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#arrow-left"></use></svg> Change role</button>
+        <h1 tabindex="-1"></h1>
+        <p>Fields marked * are required.</p>
+        <p id="preview" class="notice">Preview only. Registration is closed. Use sample details to try the form.</p>
+        <fieldset>
+          <legend class="sr">Registration details</legend>
+          <div class="field"><label for="full_name"><span id="name-label">Full name</span> *</label><input id="full_name" name="full_name" autocomplete="name" required minlength="2" maxlength="120"></div>
+          <div class="field"><label for="phone_e164">WhatsApp-preferred number *</label><input id="phone_e164" name="phone_e164" type="tel" placeholder="080… or +234…" autocomplete="tel" required maxlength="24"></div>
+          <div class="field"><label for="city_area">City or area *</label><input id="city_area" name="city_area" autocomplete="address-level2" required minlength="2" maxlength="120"></div>
+          <div data-fields="consumer">
+            <div class="field"><label for="service_interests">Service interests <small>(optional)</small></label><input id="service_interests" name="service_interests" maxlength="240" placeholder="For example, plumbing"></div>
+          </div>
+          <div data-fields="business_provider">
+            <div class="field"><label for="business_name">Business name *</label><input id="business_name" name="business_name" autocomplete="organization" required minlength="2" maxlength="160"></div>
+            <div class="field"><label for="service_type">Type of service offered *</label><input id="service_type" name="service_type" required minlength="2" maxlength="120"></div>
+          </div>
+          <div data-fields="repairman">
+            <div class="field"><label for="primary_trade">Primary trade *</label><select name="primary_trade" id="primary_trade" required><option value="">Choose a trade</option><option value="electrical">Electrical</option><option value="plumbing">Plumbing</option><option value="carpentry">Carpentry</option></select></div>
+            <div class="field"><label for="years_experience">Years of experience *</label><input id="years_experience" name="years_experience" type="number" min="0" max="70" step="1" inputmode="numeric" required></div>
+          </div>
+          <div class="field"><label for="email_lower">Email <small>(optional)</small></label><input id="email_lower" name="email_lower" type="email" autocomplete="email" maxlength="254"></div>
+          <div class="notice">Kentara Technologies will use these details to manage the waitlist and contact you about the Abuja pilot. <a href="/privacy/" target="_blank" rel="noopener">Read the privacy notice (new tab)</a>.</div>
+          <div class="field"><label class="check"><input id="privacy_acknowledged" type="checkbox" required name="privacy_acknowledged">I acknowledge this use of my information. *</label></div>
+          <label class="check"><input type="checkbox" name="marketing_opt_in">Send me Lotu news and marketing updates (optional).</label>
+          <label hidden>Leave this empty<input name="website" autocomplete="off" tabindex="-1"></label>
+          <div id="verification"></div>
+          <button type="submit" class="btn">Join Waitlist <svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#arrow-right"></use></svg></button>
+        </fieldset>
+        <span class="sr" role="status"></span>
+        <p id="feedback" role="alert" tabindex="-1"></p>
+      </form>
+    </div>
   </main>
   <footer>
-    <p>A product by Kentara Technologies.</p>
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Lotu home">Lotu</a>
+      <span>A product by Kentara Technologies</span>
+      <a href="mailto:business@kentaratech.com">business@kentaratech.com</a>
+      <a href="/privacy/">Privacy</a>
+    </div>
   </footer>
 </body>
 </html>
