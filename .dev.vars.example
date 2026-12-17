@@ -1,0 +1,9 @@
+# Future Pages Functions configuration. Keep .dev.vars outside public/.
+SITE_ORIGIN=http://127.0.0.1:8788
+SUPABASE_URL=
+SUPABASE_SECRET_KEY=
+ADMIN_ALLOWED_EMAILS=
+TURNSTILE_SECRET_KEY=
+
+# Public widget key
+TURNSTILE_SITE_KEY=
