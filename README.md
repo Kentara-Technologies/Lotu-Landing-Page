@@ -1,10 +1,16 @@
 # Lotu landing page
 
-Run `./scripts/dev.sh` from the repository root with Python 3.7+.
+To run the full site including the waitlist API and admin routes, configure `.dev.vars`
+(see [Backend setup](docs/backend-setup.md)) and run `./scripts/dev-api.sh` from the
+repository root. Open http://127.0.0.1:8788/ and stop the server with Ctrl+C. Keep the
+port in `SITE_ORIGIN` aligned with the Wrangler port.
+
+For static-only viewing, run `./scripts/dev.sh` with Python 3.7+.
 Open http://127.0.0.1:8788/ and stop the server with Ctrl+C.
 
 The preview serves only `public/`. It requires no build, package installation or credentials.
-It does not execute the Cloudflare Worker. Review the noindex tags before launch.
+It does not execute the Cloudflare Worker and cannot accept waitlist registrations.
+Review the noindex tags before launch.
 
 For Supabase, the Cloudflare Worker and backend tests, see [Backend setup](docs/backend-setup.md).
 

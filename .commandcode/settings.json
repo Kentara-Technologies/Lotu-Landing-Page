@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(for:*)",
+      "Shell(do:*)",
+      "Shell(ls:*)",
+      "Shell(done:*)",
+      "Shell(node /home/odena/.npm/_npx/32026684e21afda6/node_modules/wrangler/bin/wrangler.js --version 2 >& 1)",
+      "Shell(node /home/odena/.npm/_npx/32026684e21afda6/node_modules/wrangler/bin/wrangler.js dev --ip 127.0.0.1 --port 8731 --local 2 >& 1)"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

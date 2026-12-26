@@ -1,3 +1,5 @@
+export const envText = value => typeof value === 'string' ? value.trim() : ''
+
 export const privateHeaders = {
   'Cache-Control': 'private, no-store',
   'X-Content-Type-Options': 'nosniff',

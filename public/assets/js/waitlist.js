@@ -19,42 +19,54 @@ function availability(message) {
 }
 
 async function configureRegistration() {
+  let response
   try {
-    const response = await fetch('/api/waitlist/config', {
+    response = await fetch('/api/waitlist/config', {
       cache: 'no-store', signal: AbortSignal.timeout(5000)
     })
-    if (!response.ok) throw new Error('Configuration unavailable')
-    const config = await response.json()
-    if (config?.open === false && config.state === 'closed') {
-      availability('The waitlist is currently closed.')
-      return
-    }
-    if (config?.open === false && config.state === 'unavailable') {
-      availability('The waitlist is temporarily unavailable. Please check back later.')
-      return
-    }
-    if (config?.open !== true || typeof config.siteKey !== 'string' || !config.siteKey.trim()) {
-      throw new Error('Invalid waitlist configuration')
-    }
-    availability('Loading the security check…')
-    const script = document.createElement('script')
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-    const unavailable = () => availability('The security check could not load. Please reload and try again.')
-    const timer = setTimeout(unavailable, 10000)
-    script.onload = () => {
-      clearTimeout(timer)
-      if (!window.turnstile) return unavailable()
-      turnstileSiteKey = config.siteKey
-      if (selected) showVerification()
-    }
-    script.onerror = () => {
-      clearTimeout(timer)
-      unavailable()
-    }
-    document.head.append(script)
   } catch {
-    availability('We couldn’t check waitlist availability. Please try again later.')
+    availability('We couldn’t reach the waitlist service. Please check your connection and try again.')
+    return
   }
+  if (!response.ok) {
+    availability('The waitlist service is unavailable. Please try again later.')
+    return
+  }
+  let config
+  try {
+    config = await response.json()
+  } catch {
+    availability('The waitlist service is unavailable. Please try again later.')
+    return
+  }
+  if (config?.open === false && config.state === 'closed') {
+    availability('The waitlist is currently closed.')
+    return
+  }
+  if (config?.open === false && config.state === 'unavailable') {
+    availability('The waitlist is temporarily unavailable. Please check back later.')
+    return
+  }
+  if (config?.open !== true || typeof config.siteKey !== 'string' || !config.siteKey.trim()) {
+    availability('The waitlist service is unavailable. Please try again later.')
+    return
+  }
+  availability('Loading the security check…')
+  const script = document.createElement('script')
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+  const unavailable = () => availability('The security check could not load. Please reload and try again.')
+  const timer = setTimeout(unavailable, 10000)
+  script.onload = () => {
+    clearTimeout(timer)
+    if (!window.turnstile) return unavailable()
+    turnstileSiteKey = config.siteKey.trim()
+    if (selected) showVerification()
+  }
+  script.onerror = () => {
+    clearTimeout(timer)
+    unavailable()
+  }
+  document.head.append(script)
 }
 
 function showVerification() {

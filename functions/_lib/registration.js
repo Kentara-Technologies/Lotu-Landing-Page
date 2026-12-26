@@ -1,4 +1,4 @@
-import {isLoopback, secureRequest} from './http.js'
+import {envText, isLoopback, secureRequest} from './http.js'
 import {supabaseOrigin} from './supabase.js'
 
 export const roles = ['consumer', 'business_provider', 'repairman']
@@ -6,15 +6,19 @@ const trades = ['electrical', 'plumbing', 'carpentry']
 const cleanText = value => !/[\u0000-\u001f\u007f]/.test(value)
 
 export function registrationOpen({request, env}) {
-  if (!secureRequest(request) || env.WAITLIST_OPEN?.trim() !== 'true' || !supabaseOrigin(env)
-    || !env.SUPABASE_SECRET_KEY || !/^[a-zA-Z0-9._-]{1,40}$/.test(env.PRIVACY_NOTICE_VERSION ?? '')
-    || !env.TURNSTILE_SITE_KEY || !env.TURNSTILE_SECRET_KEY || (env.RATE_LIMIT_SECRET?.length ?? 0) < 32) return false
+  const siteKey = envText(env.TURNSTILE_SITE_KEY)
+  const turnstileSecret = envText(env.TURNSTILE_SECRET_KEY)
+  if (!secureRequest(request) || envText(env.WAITLIST_OPEN) !== 'true' || !supabaseOrigin(env)
+    || !envText(env.SUPABASE_SECRET_KEY)
+    || !/^[a-zA-Z0-9._-]{1,40}$/.test(envText(env.PRIVACY_NOTICE_VERSION))
+    || !siteKey || !turnstileSecret || envText(env.RATE_LIMIT_SECRET).length < 32) return false
   try {
-    const site = new URL(env.SITE_ORIGIN)
-    if (site.origin !== env.SITE_ORIGIN || site.origin !== new URL(request.url).origin) return false
+    const configuredOrigin = envText(env.SITE_ORIGIN).replace(/\/+$/, '')
+    const site = new URL(configuredOrigin)
+    if (site.origin !== configuredOrigin || site.origin !== new URL(request.url).origin) return false
     return isLoopback(request.url)
-      || (site.protocol === 'https:' && !/^[123]x0{6}/.test(env.TURNSTILE_SITE_KEY)
-        && !/^[123]x0{6}/.test(env.TURNSTILE_SECRET_KEY))
+      || (site.protocol === 'https:' && !/^[123]x0{6}/.test(siteKey)
+        && !/^[123]x0{6}/.test(turnstileSecret))
   } catch { return false }
 }
 
@@ -28,7 +32,7 @@ export function normalizePhone(value) {
 export function validateRegistration(body, env) {
   const errors = {}
   const role = body.role
-  const record = {role, privacy_notice_version: env.PRIVACY_NOTICE_VERSION}
+  const record = {role, privacy_notice_version: envText(env.PRIVACY_NOTICE_VERSION)}
 
   const readText = (field, min, max, required = true) => {
     const raw = body[field]
@@ -88,7 +92,7 @@ export function validateRegistration(body, env) {
 export async function verifyTurnstile({request, env}, token) {
   const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
-    body: new URLSearchParams({secret: env.TURNSTILE_SECRET_KEY, response: token}),
+    body: new URLSearchParams({secret: envText(env.TURNSTILE_SECRET_KEY), response: token}),
     signal: AbortSignal.timeout(4500),
     redirect: 'manual'
   })
@@ -100,6 +104,6 @@ export async function verifyTurnstile({request, env}, token) {
     throw new Error('Verification unavailable')
   }
   // Cloudflare's localhost test key supplies dummy action and hostname values.
-  if (isLoopback(request.url) && env.TURNSTILE_SITE_KEY === '1x00000000000000000000AA') return true
-  return result.action === 'waitlist' && result.hostname === new URL(env.SITE_ORIGIN).hostname
+  if (isLoopback(request.url) && envText(env.TURNSTILE_SITE_KEY) === '1x00000000000000000000AA') return true
+  return result.action === 'waitlist' && result.hostname === new URL(envText(env.SITE_ORIGIN)).hostname
 }

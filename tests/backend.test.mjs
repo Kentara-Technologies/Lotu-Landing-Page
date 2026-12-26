@@ -107,7 +107,7 @@ test('configuration closes safely and exposes only the site key', async () => {
 test('public config stays unavailable and submissions fail closed with incomplete runtime bindings', async () => {
   const invalidBindings = {
     WAITLIST_OPEN: undefined,
-    SITE_ORIGIN: origin + '/',
+    SITE_ORIGIN: origin + '/path',
     SUPABASE_URL: 'https://database.example/rest/v1',
     SUPABASE_SECRET_KEY: '',
     TURNSTILE_SITE_KEY: '',
@@ -247,4 +247,45 @@ test('admin login, WAT summary, filtered search, CSV and logout', async () => {
   assert.equal(logoff.status, 200)
   assert.match(logoff.headers.get('Set-Cookie'), /Max-Age=0/)
   assert.equal((await report('export', {cookie})).status, 401)
+})
+
+test('availability configuration tolerates surrounding whitespace and trailing slashes', async () => {
+  const padded = {
+    ...env,
+    WAITLIST_OPEN: ' true ',
+    SITE_ORIGIN: ' ' + origin + '/ ',
+    SUPABASE_URL: ' https://database.example/ ',
+    SUPABASE_SECRET_KEY: ' ' + env.SUPABASE_SECRET_KEY + ' ',
+    SUPABASE_PUBLISHABLE_KEY: ' ' + env.SUPABASE_PUBLISHABLE_KEY + ' ',
+    PRIVACY_NOTICE_VERSION: ' fixture-v1 ',
+    TURNSTILE_SITE_KEY: ' ' + env.TURNSTILE_SITE_KEY + ' ',
+    TURNSTILE_SECRET_KEY: ' ' + env.TURNSTILE_SECRET_KEY + ' ',
+    RATE_LIMIT_SECRET: ' ' + env.RATE_LIMIT_SECRET + ' '
+  }
+  const response = config(context('/api/waitlist/config', {settings: padded}))
+  assert.equal(response.status, 200)
+  assert.match(response.headers.get('Content-Type'), /^application\/json/)
+  assert.deepEqual(await response.json(), {open: true, siteKey: env.TURNSTILE_SITE_KEY})
+  const created = await submit({
+    ...base, full_name: 'Kemi Padded', phone_e164: '08099998888', email_lower: 'kemi@example.org'
+  }, {settings: padded})
+  assert.equal(created.status, 201)
+})
+
+test('availability endpoint rejects other methods and keeps JSON states distinct', async () => {
+  const post = await config(context('/api/waitlist/config', {method: 'POST'}))
+  assert.equal(post.status, 405)
+  assert.match(post.headers.get('Content-Type'), /^application\/json/)
+  assert.equal((await post.json()).code, 'method_not_allowed')
+  for (const [settings, expected] of [
+    [{...env, WAITLIST_OPEN: ' false '}, {open: false, state: 'closed'}],
+    [{...env, WAITLIST_OPEN: ' true '}, {open: true, siteKey: env.TURNSTILE_SITE_KEY}],
+    [{...env, TURNSTILE_SITE_KEY: '   '}, {open: false, state: 'unavailable'}],
+    [{...env, RATE_LIMIT_SECRET: 'short'}, {open: false, state: 'unavailable'}]
+  ]) {
+    const response = config(context('/api/waitlist/config', {settings}))
+    assert.equal(response.status, 200)
+    assert.match(response.headers.get('Content-Type'), /^application\/json/)
+    assert.deepEqual(await response.json(), expected)
+  }
 })

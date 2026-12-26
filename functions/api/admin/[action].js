@@ -1,5 +1,5 @@
 import {
-  forbidden, invalid, json, limited, privateHeaders, problem, readJson, sameOrigin,
+  envText, forbidden, invalid, json, limited, privateHeaders, problem, readJson, sameOrigin,
   selectMethod, unauthenticated, unavailable
 } from '../../_lib/http.js'
 import {allowlist, readSession, requireAdmin, sessionCookie, sessionLifetime} from '../../_lib/admin-auth.js'
@@ -10,7 +10,7 @@ async function login(context) {
   const {request, env} = context
   const {value, error} = await readJson(request, 4096)
   if (error) return error
-  if (!allowlist(env).length || !env.SUPABASE_PUBLISHABLE_KEY) return unavailable()
+  if (!allowlist(env).length || !envText(env.SUPABASE_PUBLISHABLE_KEY)) return unavailable()
   const email = typeof value.email === 'string' ? value.email.trim().toLowerCase() : ''
   const password = value.password
   if (!/^[^\s@]+@[^\s@]+\.[^\s@.]+$/.test(email) || email.length > 254

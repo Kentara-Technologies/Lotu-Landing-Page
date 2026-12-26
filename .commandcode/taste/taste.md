@@ -1,0 +1,3 @@
+- Never print or expose credentials/secrets (e.g. values from `.dev.vars`); inspect only variable names or lengths, and report only binding names plus validation failures. Confidence: 0.85
+- Requires explicit approval before deploying, pushing, or merging changes. Confidence: 0.75
+- Does not accept passing tests against mocks/simulations (e.g. Node/PGlite shims, mocked handlers) as proof a fix works — verify through the real runtime and real dependencies, and report the actual observed endpoint responses. Confidence: 0.85
