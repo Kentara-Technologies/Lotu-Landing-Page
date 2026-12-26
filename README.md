@@ -6,7 +6,7 @@ repository root. Open http://127.0.0.1:8788/ and stop the server with Ctrl+C. Ke
 port in `SITE_ORIGIN` aligned with the Wrangler port.
 
 For static-only viewing, run `./scripts/dev.sh` with Python 3.7+.
-Open http://127.0.0.1:8788/ and stop the server with Ctrl+C.
+Open http://127.0.0.1:8080/ and stop the server with Ctrl+C.
 
 The preview serves only `public/`. It requires no build, package installation or credentials.
 It does not execute the Cloudflare Worker and cannot accept waitlist registrations.

@@ -5,21 +5,38 @@ export const roles = ['consumer', 'business_provider', 'repairman']
 const trades = ['electrical', 'plumbing', 'carpentry']
 const cleanText = value => !/[\u0000-\u001f\u007f]/.test(value)
 
+export function waitlistFlag(env) {
+  const flag = env.WAITLIST_OPEN
+  return typeof flag === 'boolean' ? String(flag) : envText(flag)
+}
+
 export function registrationOpen({request, env}) {
-  const siteKey = envText(env.TURNSTILE_SITE_KEY)
-  const turnstileSecret = envText(env.TURNSTILE_SECRET_KEY)
-  if (!secureRequest(request) || envText(env.WAITLIST_OPEN) !== 'true' || !supabaseOrigin(env)
-    || !envText(env.SUPABASE_SECRET_KEY)
-    || !/^[a-zA-Z0-9._-]{1,40}$/.test(envText(env.PRIVACY_NOTICE_VERSION))
-    || !siteKey || !turnstileSecret || envText(env.RATE_LIMIT_SECRET).length < 32) return false
+  const local = isLoopback(request.url)
+  const issues = []
+  if (!secureRequest(request)) issues.push('HTTPS required')
+  const flag = waitlistFlag(env)
+  if (flag !== 'true') issues.push(flag === 'false' ? 'WAITLIST_OPEN disabled' : 'WAITLIST_OPEN missing or invalid')
+  if (!supabaseOrigin(env)) issues.push('SUPABASE_URL missing or invalid origin')
+  if (!envText(env.SUPABASE_SECRET_KEY)) issues.push('SUPABASE_SECRET_KEY missing or empty')
+  if (!/^[a-zA-Z0-9._-]{1,40}$/.test(envText(env.PRIVACY_NOTICE_VERSION))) {
+    issues.push('PRIVACY_NOTICE_VERSION missing or invalid format')
+  }
+  if (envText(env.RATE_LIMIT_SECRET).length < 32) issues.push('RATE_LIMIT_SECRET missing or too short')
+  for (const name of ['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY']) {
+    const key = envText(env[name])
+    if (!key) issues.push(name + ' missing or empty')
+    else if (!local && /^[123]x0{6}/.test(key)) issues.push(name + ' test key outside loopback')
+  }
   try {
     const configuredOrigin = envText(env.SITE_ORIGIN).replace(/\/+$/, '')
     const site = new URL(configuredOrigin)
-    if (site.origin !== configuredOrigin || site.origin !== new URL(request.url).origin) return false
-    return isLoopback(request.url)
-      || (site.protocol === 'https:' && !/^[123]x0{6}/.test(siteKey)
-        && !/^[123]x0{6}/.test(turnstileSecret))
-  } catch { return false }
+    if (site.origin !== configuredOrigin) issues.push('SITE_ORIGIN must be a single origin without a path')
+    else if (site.origin !== new URL(request.url).origin) issues.push('SITE_ORIGIN differs from request origin')
+  } catch { issues.push('SITE_ORIGIN missing or invalid URL') }
+
+  // Only constant diagnostic labels in the local Worker console, never binding values or request data.
+  if (local && issues.length) console.warn('[waitlist] ' + issues.join(', '))
+  return issues.length === 0
 }
 
 export function normalizePhone(value) {

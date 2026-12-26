@@ -1,6 +1,8 @@
 name = "lotu-landing-page"
 main = "./worker.js"
 compatibility_date = "2026-12-17"
+# Production text bindings are managed in the Worker dashboard.
+keep_vars = true
 
 [assets]
 directory = "./public"

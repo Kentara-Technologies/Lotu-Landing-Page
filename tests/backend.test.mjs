@@ -127,6 +127,32 @@ test('public config stays unavailable and submissions fail closed with incomplet
   assert.deepEqual([verifyCalls, rpcCalls, identityCalls], before)
 })
 
+test('availability accepts explicit JSON booleans and rejects ambiguous flags', async () => {
+  for (const [flag, expected] of [
+    [true, {open: true, siteKey: env.TURNSTILE_SITE_KEY}],
+    [false, {open: false, state: 'closed'}],
+    [1, {open: false, state: 'unavailable'}],
+    ['yes', {open: false, state: 'unavailable'}]
+  ]) {
+    const settings = {...env, WAITLIST_OPEN: flag}
+    assert.deepEqual(await config(context('/api/waitlist/config', {settings})).json(), expected)
+  }
+})
+
+test('only loopback logs failed check labels and never their values', async t => {
+  const warn = t.mock.method(console, 'warn', () => {})
+  const settings = {...env, SITE_ORIGIN: 'https://different.example', RATE_LIMIT_SECRET: 'sensitive'}
+  const ctx = context('/api/waitlist/config', {settings})
+  const unavailable = {open: false, state: 'unavailable'}
+  assert.deepEqual(await config(ctx).json(), unavailable)
+  assert.equal(warn.mock.callCount(), 0)
+  ctx.request = new Request('http://127.0.0.1:8788/api/waitlist/config')
+  assert.deepEqual(await config(ctx).json(), unavailable)
+  assert.deepEqual(warn.mock.calls.map(call => call.arguments), [
+    ['[waitlist] RATE_LIMIT_SECRET missing or too short, SITE_ORIGIN differs from request origin']
+  ])
+})
+
 test('validates origin, phone, size, consent, role fields, and honeypot', async () => {
   const before = verifyCalls
   assert.equal(normalizePhone('234 (801) 234-5678'), '+2348012345678')
