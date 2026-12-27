@@ -12,6 +12,12 @@ let verificationWidget
 let turnstileSiteKey
 let registrationOpen = false
 const submitStatus = document.querySelector('#submit-status')
+const FCT_STATE = 'Federal Capital Territory (Abuja)'
+const stateSelect = document.querySelector('#state_or_fct')
+const fctAreaField = document.querySelector('#fct-area-field')
+const fctAreaSelect = document.querySelector('#fct_area')
+const fctAreaOtherField = document.querySelector('#fct-area-other-field')
+const fctAreaOtherInput = document.querySelector('#fct_area_other')
 
 function availability(message) {
   preview.textContent = message
@@ -108,6 +114,7 @@ for (const button of choose.querySelectorAll('[data-role]')) {
 
 change.addEventListener('click', () => {
   form.reset()
+  syncFctFields()
   resetVerification()
   for (const field of controls) showError(field, '')
   feedback.textContent = ''
@@ -158,6 +165,35 @@ for (const field of controls) {
   })
 }
 
+function syncFctFields() {
+  const isFct = stateSelect.value === FCT_STATE
+  fctAreaField.hidden = !isFct
+  fctAreaSelect.disabled = !isFct
+  if (!isFct) {
+    fctAreaSelect.value = ''
+    showError(fctAreaSelect, '')
+  }
+  const isOther = isFct && fctAreaSelect.value === 'Other'
+  fctAreaOtherField.hidden = !isOther
+  fctAreaOtherInput.disabled = !isOther
+  if (!isOther) {
+    fctAreaOtherInput.value = ''
+    showError(fctAreaOtherInput, '')
+  }
+}
+
+stateSelect.addEventListener('change', () => {
+  syncFctFields()
+  if (stateSelect.getAttribute('aria-invalid') === 'true') showError(stateSelect, errorFor(stateSelect))
+})
+
+fctAreaSelect.addEventListener('change', () => {
+  syncFctFields()
+  if (fctAreaSelect.getAttribute('aria-invalid') === 'true') showError(fctAreaSelect, errorFor(fctAreaSelect))
+})
+
+syncFctFields()
+
 function registrationData() {
   const data = {role: selected.dataset.role}
   for (const field of controls) {
@@ -166,6 +202,7 @@ function registrationData() {
     if (field.type === 'checkbox') data[field.name] = field.checked
     else if (value) data[field.name] = field.type === 'number' ? Number(value) : value
   }
+  if (data.state_or_fct) data.city_area = data.state_or_fct
   data.phone_e164 = normalizePhone(data.phone_e164)
   if (data.email_lower) data.email_lower = data.email_lower.toLowerCase()
   data.marketing_opt_in = fields.marketing_opt_in.checked

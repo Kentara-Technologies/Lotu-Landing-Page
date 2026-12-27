@@ -50,8 +50,8 @@ export function reportOptions(request) {
 }
 
 const csvFields = [
-  'role', 'full_name', 'phone_e164', 'email_lower', 'city_area', 'business_name',
-  'service_type', 'primary_trade', 'years_experience', 'service_interests',
+  'role', 'full_name', 'phone_e164', 'email_lower', 'city_area', 'state_or_fct', 'fct_area',
+  'business_name', 'service_type', 'primary_trade', 'years_experience', 'service_interests',
   'marketing_opt_in', 'privacy_notice_version', 'consented_at', 'source', 'created_at'
 ]
 

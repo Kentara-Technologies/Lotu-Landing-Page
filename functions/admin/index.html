@@ -67,7 +67,7 @@
           <div class="row"><h2>Registrations</h2><button type="button" class="btn" id="export" disabled><svg aria-hidden="true" class="icon"><use href="/assets/images/icons.svg#download"></use></svg> Export CSV</button></div>
           <form id="filters">
             <label>Role<select id="role" name="role"><option value="">All roles</option><option value="consumer">Consumer</option><option value="business_provider">Business Service Provider</option><option value="repairman">Repairman</option></select></label>
-            <label>Location<input type="search" name="location" maxlength="120" placeholder="City or area"></label>
+            <label>Location<input type="search" name="location" maxlength="120" placeholder="State, area or city"></label>
             <label>Service or trade<input type="search" name="service" maxlength="120" placeholder="All services"></label>
             <label>From<input type="date" id="start" name="from"></label>
             <label>Through<input type="date" id="end" name="through"></label>
@@ -78,8 +78,8 @@
             </div>
           </form>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable registrations">
-            <table><thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Location</th><th scope="col">Service or trade</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col">Joined</th></tr></thead>
-            <tbody><tr><td colspan="7"><span role="status">Records unavailable</span></td></tr></tbody></table>
+            <table><thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">State</th><th scope="col">Abuja / FCT area</th><th scope="col">Service or trade</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col">Joined</th></tr></thead>
+            <tbody><tr><td colspan="8"><span role="status">Records unavailable</span></td></tr></tbody></table>
           </div>
           <div class="row" id="pagination">
             <button type="button" id="previous" disabled>Previous</button>

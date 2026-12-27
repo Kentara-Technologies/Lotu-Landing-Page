@@ -2,6 +2,19 @@ import {envText, isLoopback, secureRequest} from './http.js'
 import {supabaseOrigin} from './supabase.js'
 
 export const roles = ['consumer', 'business_provider', 'repairman']
+export const fctState = 'Federal Capital Territory (Abuja)'
+export const states = [
+  'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno',
+  'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', fctState, 'Gombe', 'Imo',
+  'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara', 'Lagos', 'Nasarawa',
+  'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara'
+]
+export const fctAreas = [
+  'Gwarinpa', 'Lugbe', 'Kubwa', 'Wuse', 'Wuse 2', 'Garki', 'Jabi', 'Utako', 'Maitama',
+  'Asokoro', 'Jahi', 'Kado', 'Katampe', 'Life Camp', 'Apo', 'Lokogoma', 'Gudu', 'Durumi',
+  'Galadimawa', 'Dawaki', 'Mpape', 'Nyanya', 'Karu', 'Kuje', 'Bwari', 'Gwagwalada',
+  'Dei-Dei', 'Other'
+]
 const trades = ['electrical', 'plumbing', 'carpentry']
 const cleanText = value => !/[\u0000-\u001f\u007f]/.test(value)
 
@@ -63,7 +76,48 @@ export function validateRegistration(body, env) {
 
   if (!roles.includes(role)) errors.role = 'Choose a valid role.'
   record.full_name = readText('full_name', 2, 120)
-  record.city_area = readText('city_area', 2, 120)
+  const structuredLocation = body.state_or_fct !== undefined || body.fct_area !== undefined
+    || body.fct_area_other !== undefined || body.city_area === undefined
+  if (!structuredLocation) {
+    record.city_area = readText('city_area', 2, 120)
+  } else {
+    const stateValue = typeof body.state_or_fct === 'string' ? body.state_or_fct.trim() : ''
+    if (!states.includes(stateValue)) {
+      errors.state_or_fct = 'Choose a valid state.'
+    } else {
+      record.state_or_fct = stateValue
+      record.city_area = stateValue
+    }
+
+    for (const name of ['fct_area', 'fct_area_other']) {
+      if (body[name] != null && typeof body[name] !== 'string') errors[name] = 'Enter a valid area.'
+    }
+    if (stateValue === fctState) {
+      const areaValue = typeof body.fct_area === 'string' ? body.fct_area.trim() : ''
+      if (!fctAreas.includes(areaValue)) {
+        errors.fct_area = 'Choose a valid area of Abuja/FCT.'
+      } else if (areaValue === 'Other') {
+        const customArea = typeof body.fct_area_other === 'string' ? body.fct_area_other.trim() : ''
+        if (customArea.toLowerCase() === 'other' || customArea.length < 2 || customArea.length > 120 || !cleanText(customArea)) {
+          errors.fct_area_other = 'Enter 2 to 120 characters for your area.'
+        } else {
+          record.fct_area = customArea
+        }
+      } else if (typeof body.fct_area_other === 'string' && body.fct_area_other.trim()) {
+        errors.fct_area_other = 'Choose Other to enter a custom area.'
+      } else {
+        record.fct_area = areaValue
+      }
+    } else if (states.includes(stateValue)) {
+      const hasArea = (typeof body.fct_area === 'string' && body.fct_area.trim())
+        || (typeof body.fct_area_other === 'string' && body.fct_area_other.trim())
+      if (hasArea) {
+        errors.fct_area = 'Abuja/FCT area is only for the Federal Capital Territory.'
+      } else {
+        record.fct_area = null
+      }
+    }
+  }
   record.phone_e164 = normalizePhone(body.phone_e164)
   if (!record.phone_e164) errors.phone_e164 = 'Enter a valid Nigerian mobile number.'
   record.email_lower = readText('email_lower', 3, 254, false)?.toLowerCase() ?? null

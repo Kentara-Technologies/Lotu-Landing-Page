@@ -62,7 +62,78 @@
           <legend class="sr">Registration details</legend>
           <div class="field"><label for="full_name"><span id="name-label">Full name</span> *</label><input id="full_name" name="full_name" autocomplete="name" required minlength="2" maxlength="120"></div>
           <div class="field"><label for="phone_e164">WhatsApp-preferred number *</label><input id="phone_e164" name="phone_e164" type="tel" placeholder="080… or +234…" autocomplete="tel" required maxlength="24"></div>
-          <div class="field"><label for="city_area">City or area *</label><input id="city_area" name="city_area" autocomplete="address-level2" required minlength="2" maxlength="120"></div>
+          <div class="field"><label for="state_or_fct">State *</label><select id="state_or_fct" name="state_or_fct" autocomplete="address-level1" required>
+            <option value="">Choose a state</option>
+            <option value="Abia">Abia</option>
+            <option value="Adamawa">Adamawa</option>
+            <option value="Akwa Ibom">Akwa Ibom</option>
+            <option value="Anambra">Anambra</option>
+            <option value="Bauchi">Bauchi</option>
+            <option value="Bayelsa">Bayelsa</option>
+            <option value="Benue">Benue</option>
+            <option value="Borno">Borno</option>
+            <option value="Cross River">Cross River</option>
+            <option value="Delta">Delta</option>
+            <option value="Ebonyi">Ebonyi</option>
+            <option value="Edo">Edo</option>
+            <option value="Ekiti">Ekiti</option>
+            <option value="Enugu">Enugu</option>
+            <option value="Federal Capital Territory (Abuja)">Federal Capital Territory (Abuja)</option>
+            <option value="Gombe">Gombe</option>
+            <option value="Imo">Imo</option>
+            <option value="Jigawa">Jigawa</option>
+            <option value="Kaduna">Kaduna</option>
+            <option value="Kano">Kano</option>
+            <option value="Katsina">Katsina</option>
+            <option value="Kebbi">Kebbi</option>
+            <option value="Kogi">Kogi</option>
+            <option value="Kwara">Kwara</option>
+            <option value="Lagos">Lagos</option>
+            <option value="Nasarawa">Nasarawa</option>
+            <option value="Niger">Niger</option>
+            <option value="Ogun">Ogun</option>
+            <option value="Ondo">Ondo</option>
+            <option value="Osun">Osun</option>
+            <option value="Oyo">Oyo</option>
+            <option value="Plateau">Plateau</option>
+            <option value="Rivers">Rivers</option>
+            <option value="Sokoto">Sokoto</option>
+            <option value="Taraba">Taraba</option>
+            <option value="Yobe">Yobe</option>
+            <option value="Zamfara">Zamfara</option>
+          </select></div>
+          <div class="field" id="fct-area-field" hidden><label for="fct_area">Which area of Abuja/FCT are you in? *</label><select id="fct_area" name="fct_area" required disabled>
+            <option value="">Choose an area</option>
+            <option value="Gwarinpa">Gwarinpa</option>
+            <option value="Lugbe">Lugbe</option>
+            <option value="Kubwa">Kubwa</option>
+            <option value="Wuse">Wuse</option>
+            <option value="Wuse 2">Wuse 2</option>
+            <option value="Garki">Garki</option>
+            <option value="Jabi">Jabi</option>
+            <option value="Utako">Utako</option>
+            <option value="Maitama">Maitama</option>
+            <option value="Asokoro">Asokoro</option>
+            <option value="Jahi">Jahi</option>
+            <option value="Kado">Kado</option>
+            <option value="Katampe">Katampe</option>
+            <option value="Life Camp">Life Camp</option>
+            <option value="Apo">Apo</option>
+            <option value="Lokogoma">Lokogoma</option>
+            <option value="Gudu">Gudu</option>
+            <option value="Durumi">Durumi</option>
+            <option value="Galadimawa">Galadimawa</option>
+            <option value="Dawaki">Dawaki</option>
+            <option value="Mpape">Mpape</option>
+            <option value="Nyanya">Nyanya</option>
+            <option value="Karu">Karu</option>
+            <option value="Kuje">Kuje</option>
+            <option value="Bwari">Bwari</option>
+            <option value="Gwagwalada">Gwagwalada</option>
+            <option value="Dei-Dei">Dei-Dei</option>
+            <option value="Other">Other</option>
+          </select></div>
+          <div class="field" id="fct-area-other-field" hidden><label for="fct_area_other">Specify your area in Abuja/FCT *</label><input id="fct_area_other" name="fct_area_other" required disabled minlength="2" maxlength="120" autocomplete="address-level3"></div>
           <div data-fields="consumer">
             <div class="field"><label for="service_interests">Service interests <small>(optional)</small></label><input id="service_interests" name="service_interests" maxlength="240" placeholder="For example, plumbing"></div>
           </div>

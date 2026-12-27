@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {onRequest as waitlist} from '../functions/api/waitlist/index.js'
 import {onRequest as config} from '../functions/api/waitlist/config.js'
 import {onRequest as admin} from '../functions/api/admin/[action].js'
-import {normalizePhone} from '../functions/_lib/registration.js'
+import {fctState, normalizePhone} from '../functions/_lib/registration.js'
 import {createDatabase} from './database-fixture.mjs'
 
 const origin = 'https://lotu.example'
@@ -191,6 +191,7 @@ test('persists all roles, normalizes contacts and rejects concurrent duplicates'
   const {rows} = await db.query('select * from public.waitlist_registrations order by role')
   assert.equal(rows.length, 3)
   assert(rows.every(row => row.phone_e164 === '+2348012345678' && row.full_name === 'Ada Example' && row.consented_at && !row.marketing_opt_in))
+  assert(rows.every(row => row.state_or_fct === null && row.fct_area === null))
   assert.equal(rows[0].email_lower, 'ada@example.org')
   assert.equal(rows[2].email_lower, null)
   assert.equal(rows[2].years_experience, 0)
@@ -314,4 +315,115 @@ test('availability endpoint rejects other methods and keeps JSON states distinct
     assert.match(response.headers.get('Content-Type'), /^application\/json/)
     assert.deepEqual(await response.json(), expected)
   }
+})
+
+test('validates structured State / FCT and Abuja/FCT area fields', async () => {
+  const before = verifyCalls
+  const withoutCity = {...base, phone_e164: '08077770001'}
+  delete withoutCity.city_area
+  const invalidBodies = [
+    [withoutCity, 'state_or_fct'],
+    [{...base, state_or_fct: 'Atlantis'}, 'state_or_fct'],
+    [{...base, state_or_fct: 'Lagos', fct_area: 5}, 'fct_area'],
+    [{...base, state_or_fct: fctState, fct_area: 'Other', fct_area_other: 'Other'}, 'fct_area_other'],
+    [{...base, state_or_fct: fctState}, 'fct_area'],
+    [{...base, state_or_fct: fctState, fct_area: 'Not An Area'}, 'fct_area'],
+    [{...base, state_or_fct: fctState, fct_area: 'Other'}, 'fct_area_other'],
+    [{...base, state_or_fct: fctState, fct_area: 'Other', fct_area_other: 'X'}, 'fct_area_other'],
+    [{...base, state_or_fct: fctState, fct_area: 'Gwarinpa', fct_area_other: 'Karshi'}, 'fct_area_other'],
+    [{...base, state_or_fct: 'Lagos', fct_area: 'Gwarinpa'}, 'fct_area'],
+    [{...base, state_or_fct: 'Lagos', fct_area_other: 'Karshi'}, 'fct_area']
+  ]
+  for (const [body, field] of invalidBodies) {
+    const response = await submit(body)
+    assert.equal(response.status, 400, field)
+    const result = await response.json()
+    assert.equal(result.code, 'invalid_input')
+    assert.ok(result.fieldErrors?.[field], field)
+  }
+  assert.equal(verifyCalls, before)
+})
+
+test('persists structured location fields and preserves legacy payloads', async () => {
+  const structured = [
+    [{...base, full_name: 'Fct Resident', phone_e164: '08077770001', email_lower: 'fct1@example.org',
+      state_or_fct: fctState, fct_area: 'Gwarinpa'},
+      {state_or_fct: fctState, fct_area: 'Gwarinpa', city_area: fctState}],
+    [{...base, role: 'business_provider', full_name: 'Fct Business', phone_e164: '08077770002',
+      email_lower: 'fct2@example.org', business_name: 'Test Salon', service_type: 'Barbering',
+      state_or_fct: fctState, fct_area: 'Other', fct_area_other: '  Karshi  '},
+      {state_or_fct: fctState, fct_area: 'Karshi', city_area: fctState}],
+    [{...base, role: 'repairman', full_name: 'Lagos Repairman', phone_e164: '08077770003',
+      email_lower: 'lagos1@example.org', primary_trade: 'electrical', years_experience: 2,
+      state_or_fct: 'Lagos'},
+      {state_or_fct: 'Lagos', fct_area: null, city_area: 'Lagos'}]
+  ]
+  for (const [body] of structured) assert.equal((await submit(body, {ip: '192.0.2.30'})).status, 201)
+  const legacyBody = {...base, full_name: 'Legacy Member', phone_e164: '08077770004',
+    email_lower: 'legacy@example.org', city_area: 'Abuja'}
+  delete legacyBody.state_or_fct
+  delete legacyBody.fct_area
+  assert.equal((await submit(legacyBody, {ip: '192.0.2.30'})).status, 201)
+  for (const [body, expected] of structured) {
+    const phone = normalizePhone(body.phone_e164)
+    const {rows} = await db.query(
+      'select state_or_fct, fct_area, city_area from public.waitlist_registrations where phone_e164 = $1 and role = $2',
+      [phone, body.role])
+    assert.deepEqual(rows[0], expected)
+  }
+  const legacy = await db.query(
+    "select state_or_fct, fct_area, city_area from public.waitlist_registrations where phone_e164 = '+2348077770004'")
+  assert.deepEqual(legacy.rows[0], {state_or_fct: null, fct_area: null, city_area: 'Abuja'})
+})
+
+test('admin dashboard, filters and CSV include structured location fields', async () => {
+  const login = await report('login', {method: 'POST', body: {email: verifiedEmail, password: 'fixture-password'}})
+  assert.equal(login.status, 200)
+  const cookie = login.headers.get('Set-Cookie').split(';')[0]
+  const summary = await (await report('summary', {cookie})).json()
+  for (const area of ['gwarinpa', 'karshi', 'lagos', 'abuja']) {
+    assert.ok(summary.locations.some(location => location.area === area), area)
+  }
+  const filters = value => ({cookie, headers: {'X-Lotu-Filters': encodeURIComponent(JSON.stringify({location: value}))}})
+  const fctRows = await (await report('registrations?page=1', filters('Gwarinpa'))).json()
+  assert.equal(fctRows.total, 1)
+  assert.equal(fctRows.rows[0].state_or_fct, fctState)
+  assert.equal(fctRows.rows[0].fct_area, 'Gwarinpa')
+  const allRows = await (await report('registrations?page=1', {cookie})).json()
+  assert.ok(allRows.rows.some(row => row.state_or_fct === null && row.fct_area === null && row.city_area === 'Abuja'))
+  assert.ok(allRows.rows.some(row => row.state_or_fct === 'Lagos' && row.fct_area === null))
+  const csv = await report('export', filters('Gwarinpa'))
+  const text = await csv.text()
+  assert.match(text, /city_area,state_or_fct,fct_area/)
+  assert.match(text, /"Federal Capital Territory \(Abuja\)","Gwarinpa"/)
+  const logoff = await report('logout', {method: 'POST', cookie})
+  assert.equal(logoff.status, 200)
+})
+
+test('location migration preserves existing registrations and enforces location constraints', async () => {
+  const legacyDb = await createDatabase(process.env.LOTU_TEST_PGLITE, async (name, database) => {
+    if (name === '202612270001_waitlist_location.sql') {
+      await database.query(
+        "insert into public.waitlist_registrations (role, full_name, phone_e164, city_area, privacy_notice_version) values ('consumer', 'Legacy Member', '+2348099990001', 'Abuja', 'fixture-v1')")
+    }
+  })
+  try {
+    const {rows} = await legacyDb.query('select city_area, state_or_fct, fct_area from public.waitlist_registrations')
+    assert.equal(rows.length, 1)
+    assert.deepEqual(rows[0], {city_area: 'Abuja', state_or_fct: null, fct_area: null})
+    await legacyDb.query(
+      "insert into public.waitlist_registrations (role, full_name, phone_e164, city_area, privacy_notice_version, state_or_fct) values ('consumer', 'Lagos Member', '+2348099990002', 'Lagos', 'fixture-v1', 'Lagos')")
+    await assert.rejects(legacyDb.query(
+      "insert into public.waitlist_registrations (role, full_name, phone_e164, city_area, privacy_notice_version, fct_area) values ('consumer', 'Missing State', '+2348099990006', 'Abuja', 'fixture-v1', 'Wuse')"),
+    {code: '23514'})
+    await assert.rejects(legacyDb.query(
+      "insert into public.waitlist_registrations (role, full_name, phone_e164, city_area, privacy_notice_version, state_or_fct, fct_area) values ('consumer', 'Bad Location', '+2348099990003', 'Lagos', 'fixture-v1', 'Lagos', 'Gwarinpa')"),
+    {code: '23514'})
+    await assert.rejects(legacyDb.query(
+      "insert into public.waitlist_registrations (role, full_name, phone_e164, city_area, privacy_notice_version, state_or_fct) values ('consumer', 'Bad Location', '+2348099990004', 'Abuja', 'fixture-v1', 'Federal Capital Territory (Abuja)')"),
+    {code: '23514'})
+    await assert.rejects(legacyDb.query(
+      "insert into public.waitlist_registrations (role, full_name, phone_e164, city_area, privacy_notice_version, state_or_fct) values ('consumer', 'Bad Location', '+2348099990005', 'Atlantis', 'fixture-v1', 'Atlantis')"),
+    {code: '23514'})
+  } finally { await legacyDb.close() }
 })

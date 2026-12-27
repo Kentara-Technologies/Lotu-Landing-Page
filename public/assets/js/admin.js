@@ -153,14 +153,15 @@ function startDashboard() {
       const row = body.insertRow()
       const values = [
         record.business_name ? record.full_name + ' · ' + record.business_name : record.full_name,
-        roles[record.role], record.city_area, record.service_type ?? record.primary_trade ?? record.service_interests,
+        roles[record.role], record.state_or_fct || record.city_area, record.fct_area,
+        record.service_type ?? record.primary_trade ?? record.service_interests,
         record.phone_e164, record.email_lower, dateFormat.format(new Date(record.created_at))
       ]
       for (const value of values) row.insertCell().textContent = value ?? '—'
     }
     if (!data.rows.length) {
       const cell = body.insertRow().insertCell()
-      cell.colSpan = 7
+      cell.colSpan = 8
       cell.textContent = 'No matching registrations.'
     }
     pageStatus.textContent = 'Page ' + page + ' of ' + pages + ' · ' + data.total + ' matching'
